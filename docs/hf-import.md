@@ -7,7 +7,7 @@ related: ["README.md", "model-file.md", "research/README.md"]
 [Documentation index](README.md)
 
 Owner of: turning a Hugging Face `config.json` into a [model file](model-file.md)
-(`--hf-config`, `--hf-repo`; the commands are in [command line](cli.md)). Code: `src/llm_arch_cli/hf.py`. The family
+(`--hf-config`, `--hf-repo`; the commands are in [command line](cli.md)). Code: `src/llmarch/hf.py`. The family
 knowledge is ported from the llm-arch web calculator (`js/model.js`).
 
 ## How a config is read
@@ -43,7 +43,7 @@ arithmetic, never a loop over `num_hidden_layers`.
 
 ## Fixing a config with `--set`
 
-`--set KEY=VALUE` (repeatable, `src/llm_arch_cli/overrides.py`) edits the config in memory before
+`--set KEY=VALUE` (repeatable, `src/llmarch/overrides.py`) edits the config in memory before
 the import; the file is never touched. Keys are config.json keys, dotted for nested objects
 (`text_config.vocab_size`); a dotted key needs its parent object to exist, so `--set` never turns
 a config multimodal by accident. A value is parsed as JSON (`128`, `false`, `null`, `"7"`,
@@ -56,7 +56,7 @@ complete by definition.
 
 ## From a Hub repo
 
-`--hf-repo ORG/NAME` (`src/llm_arch_cli/hub.py`) fetches `config.json` from
+`--hf-repo ORG/NAME` (`src/llmarch/hub.py`) fetches `config.json` from
 `huggingface.co/ORG/NAME/resolve/main/` and the safetensors total from the Hub API
 (`/api/models/ORG/NAME?expand[]=safetensors`); never weights. A huggingface.co URL is accepted
 in place of the name. `--set` applies to the fetched config as to a file.
@@ -67,7 +67,7 @@ multimodal model, a tied LM head stored a second time, MLA's RoPE `inv_freq` buf
 buffers (with GPT-NeoX's `inv_freq` buffers). Any other difference is a warning that a field is probably wrong. Without a count
 (no safetensors, or the API failing) the model has no `reference` and a warning says why.
 
-**Sensitive:** `HF_TOKEN` (from the environment, `src/llm_arch_cli/settings.py`) is sent as a
+**Sensitive:** `HF_TOKEN` (from the environment, `src/llmarch/settings.py`) is sent as a
 bearer token to huggingface.co only, and never printed. The Hub answers 401 alike for missing,
 private and gated repos, so the error says all three. A repo name must match `organisation/name`
 before it goes into a URL, and an answer is read up to 10 MiB.

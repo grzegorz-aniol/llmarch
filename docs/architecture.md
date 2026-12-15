@@ -61,28 +61,28 @@ defined by the properties section, so `model_rows` builds the properties first.
 
 ## Code map
 
-- `src/llm_arch_cli/expr.py` - formula evaluator, substitution and number formatting.
-- `src/llm_arch_cli/schema.py` - validation of JSON against a dataclass, shared by model files
+- `src/llmarch/expr.py` - formula evaluator, substitution and number formatting.
+- `src/llmarch/schema.py` - validation of JSON against a dataclass, shared by model files
   and hardware profiles.
-- `src/llm_arch_cli/model.py` - model file schema (dataclasses), loading and validation;
+- `src/llmarch/model.py` - model file schema (dataclasses), loading and validation;
   the format is in [model file](model-file.md).
-- `src/llm_arch_cli/hardware.py` - hardware profiles; see [hardware profile](hardware-profile.md).
-- `src/llm_arch_cli/training.py` - the Training section; see [training estimate](training.md).
-- `src/llm_arch_cli/memory.py` - the Inference memory section; see [memory estimate](memory.md).
-- `src/llm_arch_cli/training_memory.py` - the Training memory section; same document.
-- `src/llm_arch_cli/training_memory_options.py` - its choices and the bytes each implies.
-- `src/llm_arch_cli/options.py` - checks of numeric options shared by those sections.
-- `src/llm_arch_cli/rows.py` - `Row`, `Fact` and the `Rows` builder that evaluates formulas.
-- `src/llm_arch_cli/params.py` - architecture facts and parameter rows of a model; the formulas
+- `src/llmarch/hardware.py` - hardware profiles; see [hardware profile](hardware-profile.md).
+- `src/llmarch/training.py` - the Training section; see [training estimate](training.md).
+- `src/llmarch/memory.py` - the Inference memory section; see [memory estimate](memory.md).
+- `src/llmarch/training_memory.py` - the Training memory section; same document.
+- `src/llmarch/training_memory_options.py` - its choices and the bytes each implies.
+- `src/llmarch/options.py` - checks of numeric options shared by those sections.
+- `src/llmarch/rows.py` - `Row`, `Fact` and the `Rows` builder that evaluates formulas.
+- `src/llmarch/params.py` - architecture facts and parameter rows of a model; the formulas
   are in [formulas](formulas.md).
-- `src/llm_arch_cli/output.py` - the text table, `--explain` and `--json` rendering.
-- `src/llm_arch_cli/hf.py` - `config.json` import; see [Hugging Face import](hf-import.md).
-- `src/llm_arch_cli/cli.py` - the `typer` app: commands, options, error and warning output.
-- `src/llm_arch_cli/sources.py` - the four model source options, exactly one per call.
-- `src/llm_arch_cli/hub.py` - `--hf-repo`: Hub fetch and the reference count.
-- `src/llm_arch_cli/settings.py` - the only reader of environment variables.
-- `src/llm_arch_cli/overrides.py` - `--set KEY=VALUE` edits of a config before the import.
-- `src/llm_arch_cli/presets.py` - lists and loads the shipped model files.
-- `src/llm_arch_cli/data/presets/` - 21 real models as model files, each with its Hub
+- `src/llmarch/output.py` - the text table, `--explain` and `--json` rendering.
+- `src/llmarch/hf.py` - `config.json` import; see [Hugging Face import](hf-import.md).
+- `src/llmarch/cli.py` - the `typer` app: commands, options, error and warning output.
+- `src/llmarch/sources.py` - the four model source options, exactly one per call.
+- `src/llmarch/hub.py` - `--hf-repo`: Hub fetch and the reference count.
+- `src/llmarch/settings.py` - the only reader of environment variables.
+- `src/llmarch/overrides.py` - `--set KEY=VALUE` edits of a config before the import.
+- `src/llmarch/presets.py` - lists and loads the shipped model files.
+- `src/llmarch/data/presets/` - 21 real models as model files, each with its Hub
   reference count; the name of a preset is its file name without `.json`.
-- `src/llm_arch_cli/data/hardware/` - shipped hardware profiles (JSON).
+- `src/llmarch/data/hardware/` - shipped hardware profiles (JSON).

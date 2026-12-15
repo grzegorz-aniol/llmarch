@@ -7,7 +7,7 @@ related: ["README.md", "product.md", "architecture.md"]
 [Documentation index](README.md)
 
 Owner of: the JSON format that describes one model (`--arch-model PATH`, presets, the output of
-`llm-arch convert`), its fields, and the rules for loading it. Code: `src/llm_arch_cli/model.py`,
+`llmarch convert`), its fields, and the rules for loading it. Code: `src/llmarch/model.py`,
 whose dataclasses are the schema.
 
 ## Example

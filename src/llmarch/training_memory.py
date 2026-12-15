@@ -5,9 +5,9 @@ are in `training_memory_options.py`. Activations follow Korthikanti et al. 2022 
 dropout), adapted to GQA, MLA, gated MLPs, MoE and short convolutions.
 """
 
-from llm_arch_cli.model import Model
-from llm_arch_cli.rows import Fact, Row, Rows
-from llm_arch_cli.training_memory_options import (
+from llmarch.model import Model
+from llmarch.rows import Fact, Row, Rows
+from llmarch.training_memory_options import (
     ATTENTION,
     LOSSES,
     METHODS,

@@ -6,8 +6,8 @@ The tables come from the web calculator's `PRECISIONS`, `OPTIMIZERS` and `METHOD
 
 from dataclasses import dataclass, fields
 
-from llm_arch_cli.expr import Number
-from llm_arch_cli.options import OptionError, whole_in_range
+from llmarch.expr import Number
+from llmarch.options import OptionError, whole_in_range
 
 MAX_MICRO_BATCH = 10**6
 MAX_RANK = 65536

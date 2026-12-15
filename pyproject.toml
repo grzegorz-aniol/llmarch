@@ -1,5 +1,5 @@
 [project]
-name = "llm-arch-cli"
+name = "llmarch"
 version = "0.1.0"
 description = "CLI that estimates parameters, memory and training time and cost of decoder-only Transformer LLMs from a JSON architecture spec or a Hugging Face config"
 readme = "README.md"
@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [project.scripts]
-llm-arch = "llm_arch_cli.cli:app"
+llmarch = "llmarch.cli:app"
 
 [build-system]
 requires = ["uv_build>=0.13.15,<0.14.0"]

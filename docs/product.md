@@ -8,7 +8,7 @@ related: ["README.md", "architecture.md"]
 
 ## What it is
 
-`llm-arch` is a command-line calculator for decoder-only Transformer LLMs. It takes a model
+`llmarch` is a command-line calculator for decoder-only Transformer LLMs. It takes a model
 architecture as JSON and computes what follows from it: the parameter count of every component
 (token embedding, LM head, attention, MLP, experts, norms), and rough estimates of memory and of
 the compute, time and cost needed to train the model on a given number of tokens and hardware.

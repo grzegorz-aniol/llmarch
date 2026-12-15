@@ -19,7 +19,7 @@ uv run pytest tests/test_x.py -k name   # one test
 
 - **Unit** - `tests/`, no network or external services; fast enough to run on
   every change.
-- **Presets as fixtures** - the shipped presets (`src/llm_arch_cli/data/presets/`) are real
+- **Presets as fixtures** - the shipped presets (`src/llmarch/data/presets/`) are real
   models; `tests/test_params.py` requires every preset's total to equal its Hub reference
   count exactly, and every row to equal its formula evaluated on the symbols.
 - **Hugging Face configs** - `tests/fixtures/hf_configs/` holds the `config.json` of every

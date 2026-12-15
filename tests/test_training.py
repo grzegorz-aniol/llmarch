@@ -2,12 +2,12 @@ import re
 
 import pytest
 
-from llm_arch_cli.hardware import Hardware, hardware_symbols
-from llm_arch_cli.options import OptionError
-from llm_arch_cli.params import model_rows
-from llm_arch_cli.presets import load_preset
-from llm_arch_cli.rows import Rows
-from llm_arch_cli.training import (
+from llmarch.hardware import Hardware, hardware_symbols
+from llmarch.options import OptionError
+from llmarch.params import model_rows
+from llmarch.presets import load_preset
+from llmarch.rows import Rows
+from llmarch.training import (
     TrainingOptions,
     training_rows,
     training_symbols,

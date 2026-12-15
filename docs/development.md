@@ -21,7 +21,7 @@ uv sync            # create .venv and install the locked dependencies
 
 | Task | Command |
 | --- | --- |
-| Run | `uv run llm-arch` |
+| Run | `uv run llmarch` |
 | Tests | `uv run pytest` |
 | Lint and format | `uv run ruff check --fix && uv run ruff format` |
 | Documentation check | `uv run python scripts/check_docs.py` |

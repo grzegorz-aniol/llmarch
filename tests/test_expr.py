@@ -2,7 +2,7 @@ import re
 
 import pytest
 
-from llm_arch_cli.expr import FormulaError, evaluate, format_number, substitute
+from llmarch.expr import FormulaError, evaluate, format_number, substitute
 
 NNBSP = "\u202f"
 

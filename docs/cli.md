@@ -6,13 +6,13 @@ related: ["README.md", "hf-import.md", "model-file.md"]
 
 [Documentation index](README.md)
 
-Owner of: the commands, their options and what they print. Code: `src/llm_arch_cli/cli.py`
-(`typer`), with the model source rules in `src/llm_arch_cli/sources.py`.
+Owner of: the commands, their options and what they print. Code: `src/llmarch/cli.py`
+(`typer`), with the model source rules in `src/llmarch/sources.py`.
 
 ## Commands
 
 ```text
-llm-arch (--arch-model PATH | --hf-config PATH | --hf-repo ORG/NAME | --preset NAME)
+llmarch (--arch-model PATH | --hf-config PATH | --hf-repo ORG/NAME | --preset NAME)
          [--set KEY=VALUE ...]
          [--hardware PATH|NAME] [--devices N] [--tflops-per-device F] [--mfu F] [--price-per-hour P]
          [--tokens N | --tokens-per-param R | --flops C | --days T | --budget M] [--seq-len N]
@@ -21,9 +21,9 @@ llm-arch (--arch-model PATH | --hf-config PATH | --hf-repo ORG/NAME | --preset N
          [--attention A] [--loss L] [--lora-rank R] [--lora-targets T] [--double-quant]
          [--overhead PERCENT] [--sharding S]
          [--json | --explain]
-llm-arch convert (--hf-config PATH | --hf-repo ORG/NAME) [--set KEY=VALUE ...] [-o FILE]
-llm-arch presets
-llm-arch hardware
+llmarch convert (--hf-config PATH | --hf-repo ORG/NAME) [--set KEY=VALUE ...] [-o FILE]
+llmarch presets
+llmarch hardware
 ```
 
 - **Main command** (no command name): the model's facts and parameter rows, as an aligned
@@ -43,17 +43,17 @@ llm-arch hardware
 `examples/` holds inputs to try; `tests/test_examples.py` runs the CLI on each.
 
 ```bash
-uv run llm-arch --arch-model examples/tiny-model.json          # hand-written, 16M
-uv run llm-arch --arch-model examples/dense-sliding-window.json --explain
-uv run llm-arch --arch-model examples/moe-model.json --json    # 10.5B total, 2.07B active
-uv run llm-arch --hf-config examples/config-missing-kv-heads.json   # fails, names the fix
-uv run llm-arch --hf-config examples/config-missing-kv-heads.json --set num_key_value_heads=8
-uv run llm-arch --arch-model examples/moe-model.json --hardware examples/hardware-8xh100.json
+uv run llmarch --arch-model examples/tiny-model.json          # hand-written, 16M
+uv run llmarch --arch-model examples/dense-sliding-window.json --explain
+uv run llmarch --arch-model examples/moe-model.json --json    # 10.5B total, 2.07B active
+uv run llmarch --hf-config examples/config-missing-kv-heads.json   # fails, names the fix
+uv run llmarch --hf-config examples/config-missing-kv-heads.json --set num_key_value_heads=8
+uv run llmarch --arch-model examples/moe-model.json --hardware examples/hardware-8xh100.json
 ```
 
 ## Output
 
-Code: `src/llm_arch_cli/output.py`.
+Code: `src/llmarch/output.py`.
 
 - **Table** (default): one aligned table per section, the row's note in parentheses. Counts
   have their digits grouped with a narrow no-break space; parameter counts from a million on
@@ -79,7 +79,7 @@ is printed where it acts: a row or fact whose note or rule says `default` (one s
 `--optimizer, default`). Options describe a scenario typed in a hurry; a printed default cannot be
 mistaken for an input, while a default inside a model file would silently change a count.
 
-**Rule:** an error in the input is one line on stderr, `llm-arch: <reason>`, and exit code 1.
+**Rule:** an error in the input is one line on stderr, `llmarch: <reason>`, and exit code 1.
 A `--set` that filled a gap is listed as is; one that replaced a config value and every import
 warning are prefixed `warning:`. Unknown options are reported by `typer` with its usage text and
 exit code 2.

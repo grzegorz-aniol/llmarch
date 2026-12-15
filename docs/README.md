@@ -2,7 +2,7 @@
 related: ["product.md", "architecture.md", "conventions.md"]
 ---
 
-# llm-arch-cli documentation
+# llmarch documentation
 
 Start here. This file routes you to the subject you are working on and holds the
 maintenance policy for everything in `docs/`. Read [conventions](conventions.md)

@@ -3,7 +3,7 @@
 import math
 from dataclasses import fields
 
-from llm_arch_cli.expr import Number
+from llmarch.expr import Number
 
 
 def any_given(options: object) -> bool:

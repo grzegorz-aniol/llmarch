@@ -39,7 +39,7 @@ wheels = [
 ]
 
 [[package]]
-name = "llm-arch-cli"
+name = "llmarch"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

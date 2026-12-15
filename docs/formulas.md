@@ -7,7 +7,7 @@ related: ["README.md", "model-file.md", "training.md", "memory.md", "testing.md"
 [Documentation index](README.md)
 
 Owner of: the parameter-count formulas, and the map of where every other formula lives. Code:
-`src/llm_arch_cli/params.py`. Symbols are the model file's, listed with their keys in
+`src/llmarch/params.py`. Symbols are the model file's, listed with their keys in
 [model file](model-file.md#top-level-fields). `--explain` prints each formula with its numbers.
 
 ## Where each formula lives

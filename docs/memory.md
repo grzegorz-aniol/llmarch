@@ -6,9 +6,9 @@ related: ["README.md", "cli.md", "training.md", "architecture.md"]
 
 [Documentation index](README.md)
 
-Owner of: the memory sections and every assumption in them. Code: `src/llm_arch_cli/memory.py`
-(inference), `src/llm_arch_cli/training_memory.py` (training rows) and
-`src/llm_arch_cli/training_memory_options.py` (training choices). Ported from the web
+Owner of: the memory sections and every assumption in them. Code: `src/llmarch/memory.py`
+(inference), `src/llmarch/training_memory.py` (training rows) and
+`src/llmarch/training_memory_options.py` (training choices). Ported from the web
 calculator's `inference` and `training` in `js/engine.js`; `tests/test_training_memory.py` pins
 five scenarios to the web engine's results.
 

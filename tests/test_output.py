@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from llm_arch_cli.output import display, render_json, render_text
-from llm_arch_cli.rows import Fact, Row
+from llmarch.output import display, render_json, render_text
+from llmarch.rows import Fact, Row
 
 TOTAL = Row("P_total", "Total parameters", "P_emb + P_head", "5 + 7", 8_190_735_360, "params")
 SHARE = Row("share", "Share", "a / b · 100", "1 / 3 · 100", 100 / 3, "percent", "of all")

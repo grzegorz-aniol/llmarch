@@ -2,11 +2,11 @@ import re
 
 import pytest
 
-from llm_arch_cli.memory import InferenceOptions, inference_rows, inference_symbols
-from llm_arch_cli.options import OptionError
-from llm_arch_cli.params import model_rows
-from llm_arch_cli.presets import load_preset
-from llm_arch_cli.rows import Rows
+from llmarch.memory import InferenceOptions, inference_rows, inference_symbols
+from llmarch.options import OptionError
+from llmarch.params import model_rows
+from llmarch.presets import load_preset
+from llmarch.rows import Rows
 
 
 def inference(preset, **options):

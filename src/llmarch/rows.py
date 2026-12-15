@@ -8,7 +8,7 @@ use it as a symbol.
 from dataclasses import dataclass
 from typing import Literal
 
-from llm_arch_cli.expr import Number, evaluate, substitute
+from llmarch.expr import Number, evaluate, substitute
 
 type Unit = Literal[
     "params",

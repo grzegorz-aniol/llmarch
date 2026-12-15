@@ -5,10 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from llm_arch_cli import hub
-from llm_arch_cli.hf import ConfigError
-from llm_arch_cli.hub import HubError, explain_gap, import_repo, repo_name
-from llm_arch_cli.presets import load_preset
+from llmarch import hub
+from llmarch.hf import ConfigError
+from llmarch.hub import HubError, explain_gap, import_repo, repo_name
+from llmarch.presets import load_preset
 
 FIXTURES = Path(__file__).parent / "fixtures"
 CONFIG = "https://huggingface.co/{}/resolve/main/config.json"

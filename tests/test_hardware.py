@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from llm_arch_cli.hardware import (
+from llmarch.hardware import (
     HardwareError,
     HardwareOptionsError,
     ProfileNotFound,
@@ -19,7 +19,7 @@ H100 = {"name": "8x H100", "devices": 8, "tflops_per_device": 989, "mfu": 0.4}
 def user_dir(tmp_path, monkeypatch):
     folder = tmp_path / "hardware"
     folder.mkdir()
-    monkeypatch.setenv("LLM_ARCH_HARDWARE_DIR", str(folder))
+    monkeypatch.setenv("LLMARCH_HARDWARE_DIR", str(folder))
     return folder
 
 
@@ -135,8 +135,8 @@ def test_shipped_profiles_are_valid_and_sourced():
 
 
 def test_device_memory_is_a_row_in_vendor_gigabytes():
-    from llm_arch_cli.hardware import hardware_rows, hardware_symbols
-    from llm_arch_cli.rows import Rows
+    from llmarch.hardware import hardware_rows, hardware_symbols
+    from llmarch.rows import Rows
 
     hw = resolve_hardware("h100-sxm", NONE)
     rows = {r.id: r for r in hardware_rows(hw, Rows(hardware_symbols(hw)))}

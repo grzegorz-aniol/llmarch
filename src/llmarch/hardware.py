@@ -12,11 +12,11 @@ from importlib.resources import files
 from importlib.resources.abc import Traversable
 from pathlib import Path
 
-from llm_arch_cli.rows import Fact, Row, Rows
-from llm_arch_cli.schema import SchemaError, build
-from llm_arch_cli.settings import hardware_dir
+from llmarch.rows import Fact, Row, Rows
+from llmarch.schema import SchemaError, build
+from llmarch.settings import hardware_dir
 
-SHIPPED = files("llm_arch_cli") / "data" / "hardware"
+SHIPPED = files("llmarch") / "data" / "hardware"
 PROFILE_NAME = re.compile(r"[a-z0-9][a-z0-9._-]*")
 # Options that replace a profile value, by field.
 OPTIONS = {
@@ -67,7 +67,7 @@ def _profile_file(value: str) -> tuple[Traversable, str]:
             return candidate, f"profile {value}"
     raise ProfileNotFound(
         f"No hardware profile {value!r} in {hardware_dir()} or the shipped ones: "
-        "`llm-arch hardware` lists them"
+        "`llmarch hardware` lists them"
     )
 
 

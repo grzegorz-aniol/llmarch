@@ -3,9 +3,9 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from llm_arch_cli.cli import app
-from llm_arch_cli.model import load_model
-from llm_arch_cli.presets import PRESETS
+from llmarch.cli import app
+from llmarch.model import load_model
+from llmarch.presets import PRESETS
 
 CONFIGS = Path(__file__).parent / "fixtures" / "hf_configs"
 runner = CliRunner()
@@ -55,7 +55,7 @@ def test_convert_fails_with_the_fix_for_an_incomplete_config(tmp_path):
     result = run("convert", "--hf-config", str(path))
     assert result.exit_code == 1
     assert result.stderr == (
-        "llm-arch: config.json lacks num_key_value_heads: add --set num_key_value_heads=<int>\n"
+        "llmarch: config.json lacks num_key_value_heads: add --set num_key_value_heads=<int>\n"
     )
 
 
@@ -70,7 +70,7 @@ def test_convert_needs_exactly_one_hugging_face_source():
 def test_a_missing_file_is_a_one_line_error():
     result = run("convert", "--hf-config", "/nonexistent/config.json")
     assert result.exit_code == 1
-    assert result.stderr.startswith("llm-arch: [Errno 2]")
+    assert result.stderr.startswith("llmarch: [Errno 2]")
     assert result.stderr.count("\n") == 1
 
 
@@ -113,7 +113,7 @@ def test_main_command_errors_are_one_line():
             assert "Usage" in result.output  # no arguments: the help
             continue
         assert result.exit_code == 1, args
-        assert result.stderr.startswith("llm-arch: ") and message in result.stderr
+        assert result.stderr.startswith("llmarch: ") and message in result.stderr
         assert result.stderr.count("\n") == 1
 
 
@@ -155,7 +155,7 @@ def test_hardware_options_without_a_profile_must_be_complete():
     result = run("--preset", "qwen3-8b", "--devices", "8")
     assert result.exit_code == 1
     assert result.stderr == (
-        "llm-arch: without --hardware, give --devices, --tflops-per-device, --mfu "
+        "llmarch: without --hardware, give --devices, --tflops-per-device, --mfu "
         "(missing: --tflops-per-device, --mfu)\n"
     )
 
@@ -178,7 +178,7 @@ def test_contradicting_token_options_are_one_error_line():
     result = run("--preset", "qwen3-8b", "--tokens", "1e12", "--tokens-per-param", "20")
     assert result.exit_code == 1
     assert result.stderr == (
-        "llm-arch: give one option that sets the training tokens, not --tokens and --tokens-per-param\n"
+        "llmarch: give one option that sets the training tokens, not --tokens and --tokens-per-param\n"
     )
 
 
@@ -211,7 +211,7 @@ def test_a_days_budget_on_hardware_gives_the_tokens_it_buys():
 def test_a_budget_without_hardware_is_one_error_line():
     result = run("--preset", "qwen3-8b", "--days", "3")
     assert result.exit_code == 1
-    assert result.stderr.startswith("llm-arch: --days needs hardware")
+    assert result.stderr.startswith("llmarch: --days needs hardware")
 
 
 def test_inference_memory_section_with_context():
@@ -224,7 +224,7 @@ def test_inference_memory_section_with_context():
 def test_inference_options_without_context_are_one_error_line():
     result = run("--preset", "qwen3-8b", "--batch", "8")
     assert result.exit_code == 1
-    assert result.stderr.startswith("llm-arch: the inference estimate needs --context")
+    assert result.stderr.startswith("llmarch: the inference estimate needs --context")
 
 
 def test_training_memory_section_with_its_options():
@@ -237,7 +237,7 @@ def test_training_memory_section_with_its_options():
 def test_training_memory_without_seq_len_is_one_error_line():
     result = run("--preset", "qwen3-8b", "--checkpointing")
     assert result.exit_code == 1
-    assert result.stderr == "llm-arch: the training memory estimate needs --seq-len\n"
+    assert result.stderr == "llmarch: the training memory estimate needs --seq-len\n"
 
 
 def test_a_run_that_does_not_fit_is_a_warning():

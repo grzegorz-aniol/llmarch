@@ -8,7 +8,7 @@ related: ["README.md", "cli.md", "hardware-profile.md", "architecture.md"]
 
 Owner of: how the Training section is built and every assumption in it (FLOPs, tokens, budgets,
 time, cost). Code:
-`src/llm_arch_cli/training.py`. A rough heuristic by design
+`src/llmarch/training.py`. A rough heuristic by design
 ([product](product.md)): each assumption is a row or a note beside the number it shapes.
 
 **Decision:** the Training section appears when hardware or a training option (`--tokens`,

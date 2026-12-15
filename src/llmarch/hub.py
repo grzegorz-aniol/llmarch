@@ -11,11 +11,11 @@ import urllib.request
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from llm_arch_cli.hf import import_config
-from llm_arch_cli.model import HF_REPO, Model, parse_model
-from llm_arch_cli.overrides import Change, apply_overrides
-from llm_arch_cli.params import model_rows
-from llm_arch_cli.settings import hf_token
+from llmarch.hf import import_config
+from llmarch.model import HF_REPO, Model, parse_model
+from llmarch.overrides import Change, apply_overrides
+from llmarch.params import model_rows
+from llmarch.settings import hf_token
 
 HUB = "https://huggingface.co"
 TIMEOUT_S = 30
@@ -38,7 +38,7 @@ class RepoImport:
 
 def _get(url: str) -> bytes:
     """GET a Hub URL, with the token when one is set; HTTP errors keep their status."""
-    request = urllib.request.Request(url, headers={"User-Agent": "llm-arch-cli"})
+    request = urllib.request.Request(url, headers={"User-Agent": "llmarch"})
     if token := hf_token():
         request.add_header("Authorization", f"Bearer {token}")
     with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response:

@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from llm_arch_cli.cli import app
+from llmarch.cli import app
 
 EXAMPLES = Path(__file__).parent.parent / "examples"
 runner = CliRunner()

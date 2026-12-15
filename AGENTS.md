@@ -1,6 +1,6 @@
-# llm-arch-cli
+# llmarch
 
-Command-line calculator for decoder-only Transformer LLMs: from a JSON architecture (a Hugging Face `config.json`, an llm-arch model spec or a hand-written design) it counts parameters per component and estimates memory and the time and cost of training.
+Command-line calculator for decoder-only Transformer LLMs: from a JSON architecture (a Hugging Face `config.json`, an llmarch model file or a hand-written design) it counts parameters per component and estimates memory and the time and cost of training.
 
 `CLAUDE.md` is a symlink to this file; Claude Code, Codex, OpenCode and Pi all read it.
 
@@ -33,7 +33,7 @@ assume undocumented patterns.
 uv sync                                   # install
 uv run pytest                             # tests, including the docs check
 uv run ruff check --fix && uv run ruff format   # lint and format
-uv run llm-arch                           # run the CLI
+uv run llmarch                            # run the CLI
 ```
 
 Dependencies change only through `uv add` / `uv remove` (`--dev` for tooling).

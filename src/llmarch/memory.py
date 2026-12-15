@@ -6,10 +6,10 @@ what is left out) are rows or notes next to them.
 
 from dataclasses import dataclass
 
-from llm_arch_cli.expr import Number
-from llm_arch_cli.model import Model
-from llm_arch_cli.options import OptionError, positive, whole_in_range
-from llm_arch_cli.rows import Fact, Row, Rows
+from llmarch.expr import Number
+from llmarch.model import Model
+from llmarch.options import OptionError, positive, whole_in_range
+from llmarch.rows import Fact, Row, Rows
 
 BF16 = ("16", "default: BF16")
 MAX_BITS = 32

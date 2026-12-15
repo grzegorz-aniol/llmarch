@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from llm_arch_cli.model import Mla, Model, ModelError, Moe, load_model, parse_model
+from llmarch.model import Mla, Model, ModelError, Moe, load_model, parse_model
 
 QWEN3_8B = {
     "name": "Qwen3 8B",

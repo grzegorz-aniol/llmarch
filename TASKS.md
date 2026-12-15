@@ -1,6 +1,6 @@
 # Tasks
 
-The plan for making `llm-arch` functional. Tick a task in the change that completes it; when a
+The plan for making `llmarch` functional. Tick a task in the change that completes it; when a
 phase is done, its design notes move into `docs/` (the owning subject document) and leave this file.
 
 ## Starting point
@@ -51,7 +51,7 @@ for nested ones (`text_config.vocab_size`); values are parsed as JSON (number, b
   e.g. `config.json lacks num_key_value_heads: add --set num_key_value_heads=<int>`, so an agent
   running the tool can fix the call and retry.
 - Every `--set` that changed an existing value, not only filled a gap, is reported in the output.
-- `llm-arch convert` writes the resulting model file, so it can be read, edited and kept.
+- `llmarch convert` writes the resulting model file, so it can be read, edited and kept.
 
 **Hardware profile.** The machine used for training rarely changes, so its values live in a JSON
 profile instead of being typed every time:
@@ -69,8 +69,8 @@ profile instead of being typed every time:
 ```
 
 `--hardware PATH` or `--hardware NAME`, where a name is looked up first in the user's folder
-(`~/.config/llm-arch/hardware/NAME.json`), then among the profiles shipped in
-`src/llm_arch_cli/data/hardware/` (e.g. `rx7900`). A profile follows the model file's rule:
+(`~/.config/llmarch/hardware/NAME.json`), then among the profiles shipped in
+`src/llmarch/data/hardware/` (e.g. `rx7900`). A profile follows the model file's rule:
 required fields present (`name`, `devices`, `tflops_per_device`, `mfu`), optional ones
 (`device`, `price_per_hour`, `memory_gb_per_device`, `source`, `note`) absent when unknown. Options override single values of the
 profile (`--devices 4`, `--mfu 0.3`) and can replace it entirely (`--tflops-per-device`, `--devices`,
@@ -79,14 +79,14 @@ profile (`--devices 4`, `--mfu 0.3`) and can replace it entirely (`--tflops-per-
 **Command line (sketch).**
 
 ```text
-llm-arch (--arch-model PATH | --hf-config PATH | --hf-repo ORG/NAME | --preset NAME)
+llmarch (--arch-model PATH | --hf-config PATH | --hf-repo ORG/NAME | --preset NAME)
          [--set KEY=VALUE ...]
          [--hardware PROFILE] [--devices N] [--tflops-per-device N] [--mfu F] [--price-per-hour P]
          [--tokens N | --tokens-per-param R] [--seq-len N]
          [--json] [--explain]
-llm-arch convert (--hf-config PATH | --hf-repo ORG/NAME) [--set KEY=VALUE ...] [-o model.json]
-llm-arch presets
-llm-arch hardware          # lists the profiles found
+llmarch convert (--hf-config PATH | --hf-repo ORG/NAME) [--set KEY=VALUE ...] [-o model.json]
+llmarch presets
+llmarch hardware          # lists the profiles found
 ```
 
 Without hardware the output is the model: parameters per component (token embedding, LM head,
@@ -110,14 +110,14 @@ every row: symbols, the same with numbers filled in, the result. Every number is
 evaluating that formula string, so the explanation cannot drift from the value. Approximate rows
 carry `≈` and their assumption.
 
-**Code layout (planned).** `src/llm_arch_cli/`: `expr.py` (evaluator), `model.py` (model file
+**Code layout (planned).** `src/llmarch/`: `expr.py` (evaluator), `model.py` (model file
 schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardware.py` (profiles),
 `params.py`, `training.py`, `memory.py` (row builders), `output.py` (table, JSON, explain),
 `cli.py` (commands), `data/presets/` (model files), `data/hardware/` (example profiles).
 
 ## Phase 0: decisions
 
-- [ ] Project and command name: `llm-arch-cli` / `llm-arch` (provisional, chosen at scaffolding).
+- [x] Project and command name: `llmarch` for the package, the command and the module.
 - [x] Field names in the model file: our own keys (the model file is not a UI), but where a
   concept exists in Hugging Face `config.json` the key reuses its name (`hidden_size`,
   `num_key_value_heads`, `intermediate_size`, ...), so nothing is named twice. Formulas keep the
@@ -143,7 +143,7 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
   head, MLP type).
 - [x] **T4. Presets as model files.** Convert the web's 21 presets to model files in
   `data/presets/`, each with its Hub reference count. `presets.py` lists and loads them; the
-  commands `llm-arch presets` and `--preset NAME` come with T9. A test requires every count to equal the Hub safetensors count, or differ by a
+  commands `llmarch presets` and `--preset NAME` come with T9. A test requires every count to equal the Hub safetensors count, or differ by a
   documented storage artefact (tied head stored twice, causal-mask and `inv_freq` buffers).
 
 ## Phase 2: Hugging Face input
@@ -164,13 +164,13 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
   `explainHFCount` (tied head stored twice, the vision part of a multimodal model) go into
   `not_parameters` with a note, so the difference shown next to ours is explained.
   Tests use recorded responses.
-- [x] **T8. `llm-arch convert`.** Writes the model file from `--hf-config` or `--hf-repo`, with
+- [x] **T8. `llmarch convert`.** Writes the model file from `--hf-config` or `--hf-repo`, with
   `--set` applied and the import warnings printed to stderr.
 
 ## Phase 3: command line and output
 
-- [x] **T9. CLI.** The commands of the Design sketch, with `typer`, including `llm-arch presets`
-  and `--preset NAME` (`llm-arch hardware` comes with T12). Exactly one model source option is required;
+- [x] **T9. CLI.** The commands of the Design sketch, with `typer`, including `llmarch presets`
+  and `--preset NAME` (`llmarch hardware` comes with T12). Exactly one model source option is required;
   none or two is an error listing the four. Exit code ≠ 0 with a one-line reason on bad input.
 - [x] **T10. Output formats.** Aligned table with grouped thousands and human units (B params;
   GiB, days and FLOPs come with the rows that need them), `--json` with raw numbers, `--explain` with formulas. Import warnings
@@ -185,8 +185,8 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
   dataclass validator out of `model.py` into its own module, shared by both) (required fields, no
   defaults, unknown keys rejected); `--hardware PATH` or `--hardware NAME` from the profiles folder;
   single-value overrides from options; the same values entirely from options without a profile.
-  `llm-arch hardware` lists the profiles found. Document in `docs/hardware-profile.md`.
-- [x] **T13. Shipped profiles.** (The user folder and `LLM_ARCH_HARDWARE_DIR` came with T12.)
+  `llmarch hardware` lists the profiles found. Document in `docs/hardware-profile.md`.
+- [x] **T13. Shipped profiles.** (The user folder and `LLMARCH_HARDWARE_DIR` came with T12.)
   Profiles for H100 SXM, H200 SXM, B200, A100 SXM 80GB, MI300X and RTX 4090, with dense BF16
   peak TFLOPS and memory checked against each vendor page, its URL in `source`. `rx7900` (RX 7900 XTX) already exists, with `mfu` 0.4 measured on
   the card (`docs/research/2026-12-15_rx7900-xtx-mfu.md`, `scripts/bench_gpu_mfu.py`).
@@ -227,7 +227,7 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
   with real output.
 - [ ] **T24. Repository and release.** After Phase 0 decisions: licence file, GitHub repository,
   CI running `uv run pytest` and `uv run ruff check`, optional PyPI release. Done: the CI workflow
-  (`.github/workflows/ci.yml`). Waiting for the owner: project name, licence, the GitHub
+  (`.github/workflows/ci.yml`). Waiting for the owner: licence, the GitHub
   repository and whether to publish on PyPI.
 
 ## Later, not planned yet
@@ -235,4 +235,4 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
 - Export to JavaScript: generate a JS module from the formula definitions (they are strings, so
   they translate directly) for embedding in an HTML page, possibly replacing the web engine.
 - GGUF header import (port `gguf.js`).
-- Comparing two models side by side (`llm-arch compare a.json b.json`).
+- Comparing two models side by side (`llmarch compare a.json b.json`).

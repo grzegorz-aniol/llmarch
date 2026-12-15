@@ -1,9 +1,9 @@
 import pytest
 
-from llm_arch_cli.expr import evaluate
-from llm_arch_cli.params import model_rows
-from llm_arch_cli.presets import load_preset, preset_names
-from llm_arch_cli.rows import Fact, Row
+from llmarch.expr import evaluate
+from llmarch.params import model_rows
+from llmarch.presets import load_preset, preset_names
+from llmarch.rows import Fact, Row
 
 
 def rows_of(name: str):

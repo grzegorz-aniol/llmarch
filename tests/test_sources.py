@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from llm_arch_cli.sources import SourceError, load_source
+from llmarch.sources import SourceError, load_source
 
 CONFIGS = Path(__file__).parent / "fixtures" / "hf_configs"
 

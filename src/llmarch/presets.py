@@ -3,9 +3,9 @@
 import difflib
 from importlib.resources import files
 
-from llm_arch_cli.model import Model, model_from_json
+from llmarch.model import Model, model_from_json
 
-PRESETS = files("llm_arch_cli") / "data" / "presets"
+PRESETS = files("llmarch") / "data" / "presets"
 
 
 class PresetError(LookupError):
@@ -29,5 +29,5 @@ def load_preset(name: str) -> Model:
     if name not in names:
         close = difflib.get_close_matches(name, names, n=3, cutoff=0.4)
         hint = f"did you mean {', '.join(close)}? " if close else ""
-        raise PresetError(f"Unknown preset {name!r}: {hint}`llm-arch presets` lists them all")
+        raise PresetError(f"Unknown preset {name!r}: {hint}`llmarch presets` lists them all")
     return model_from_json((PRESETS / f"{name}.json").read_text(encoding="utf-8"), f"preset {name}")

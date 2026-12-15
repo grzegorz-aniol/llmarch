@@ -5,11 +5,11 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from llm_arch_cli.hf import import_config
-from llm_arch_cli.hub import import_repo
-from llm_arch_cli.model import Model, load_model
-from llm_arch_cli.overrides import Change, apply_overrides
-from llm_arch_cli.presets import load_preset
+from llmarch.hf import import_config
+from llmarch.hub import import_repo
+from llmarch.model import Model, load_model
+from llmarch.overrides import Change, apply_overrides
+from llmarch.presets import load_preset
 
 OPTIONS = ("--arch-model", "--hf-config", "--hf-repo", "--preset")
 HF_OPTIONS = ("--hf-config", "--hf-repo")

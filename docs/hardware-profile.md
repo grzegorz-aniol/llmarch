@@ -7,7 +7,7 @@ related: ["README.md", "model-file.md", "cli.md", "research/README.md"]
 [Documentation index](README.md)
 
 Owner of: the JSON format of the machine a model is trained on, where profiles are found, and how
-options combine with them. Code: `src/llm_arch_cli/hardware.py`.
+options combine with them. Code: `src/llmarch/hardware.py`.
 
 ## Example
 
@@ -28,7 +28,7 @@ between runs, and options override it.
 
 **Rule:** a profile follows the model file's rules ([model file](model-file.md#rules)): required
 fields present, optional ones absent when unknown, unknown keys and out-of-range values rejected
-with the field named. The validator is shared (`src/llm_arch_cli/schema.py`).
+with the field named. The validator is shared (`src/llmarch/schema.py`).
 
 ## Fields
 
@@ -48,20 +48,20 @@ with the field named. The validator is shared (`src/llm_arch_cli/schema.py`).
 
 `--hardware VALUE` is a path when `VALUE` ends in `.json` or contains `/`; otherwise it is a
 profile name (`[a-z0-9][a-z0-9._-]*`) looked up as `NAME.json` in the user's folder, then among
-the profiles shipped in `src/llm_arch_cli/data/hardware/`.
+the profiles shipped in `src/llmarch/data/hardware/`.
 
 **Decision:** a user profile shadows a shipped one of the same name, so a shipped profile can be
 corrected or tuned (a measured `mfu`, a price) without editing the installed package.
 
- The user's folder is `LLM_ARCH_HARDWARE_DIR`, else
-`$XDG_CONFIG_HOME/llm-arch/hardware`, else `~/.config/llm-arch/hardware` (read in
-`src/llm_arch_cli/settings.py`). `llm-arch hardware` lists every profile found, invalid ones with
+ The user's folder is `LLMARCH_HARDWARE_DIR`, else
+`$XDG_CONFIG_HOME/llmarch/hardware`, else `~/.config/llmarch/hardware` (read in
+`src/llmarch/settings.py`). `llmarch hardware` lists every profile found, invalid ones with
 their first problem.
 
 ## Shipped profiles
 
-`src/llm_arch_cli/data/hardware/`, one device each (`--devices` scales them): `a100-sxm-80gb`,
-`b200`, `h100-sxm`, `h200-sxm`, `mi300x`, `rtx4090`, `rx7900`. `llm-arch hardware` shows their
+`src/llmarch/data/hardware/`, one device each (`--devices` scales them): `a100-sxm-80gb`,
+`b200`, `h100-sxm`, `h200-sxm`, `mi300x`, `rtx4090`, `rx7900`. `llmarch hardware` shows their
 figures.
 
 **Rule:** a shipped profile's `tflops_per_device` and `memory_gb_per_device` are read on the

@@ -4,8 +4,8 @@ import json
 from collections.abc import Sequence
 from typing import assert_never
 
-from llm_arch_cli.expr import Number, format_number
-from llm_arch_cli.rows import Fact, Row
+from llmarch.expr import Number, format_number
+from llmarch.rows import Fact, Row
 
 type Section = tuple[str, Sequence[Row | Fact]]
 

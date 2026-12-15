@@ -7,11 +7,11 @@ the tokens it buys.
 
 from dataclasses import dataclass
 
-from llm_arch_cli.expr import Number
-from llm_arch_cli.hardware import Hardware
-from llm_arch_cli.model import Model
-from llm_arch_cli.options import OptionError, positive, whole_in_range
-from llm_arch_cli.rows import Fact, Row, Rows
+from llmarch.expr import Number
+from llmarch.hardware import Hardware
+from llmarch.model import Model
+from llmarch.options import OptionError, positive, whole_in_range
+from llmarch.rows import Fact, Row, Rows
 
 CHINCHILLA_RATIO = 20
 CHINCHILLA = "Chinchilla compute-optimal ratio, Hoffmann et al. 2022"

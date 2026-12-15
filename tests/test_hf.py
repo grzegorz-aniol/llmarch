@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from llm_arch_cli.hf import ConfigError, import_config, unsupported_reason
-from llm_arch_cli.params import model_rows
-from llm_arch_cli.presets import PRESETS, preset_names
+from llmarch.hf import ConfigError, import_config, unsupported_reason
+from llmarch.params import model_rows
+from llmarch.presets import PRESETS, preset_names
 
 CONFIGS = Path(__file__).parent / "fixtures" / "hf_configs"
 

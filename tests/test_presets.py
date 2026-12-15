@@ -1,6 +1,6 @@
 import pytest
 
-from llm_arch_cli.presets import PresetError, load_preset, preset_names
+from llmarch.presets import PresetError, load_preset, preset_names
 
 
 def test_lists_the_shipped_presets():
@@ -13,4 +13,4 @@ def test_lists_the_shipped_presets():
 def test_unknown_preset_suggests_close_names():
     with pytest.raises(PresetError, match="did you mean qwen3-8b") as error:
         load_preset("qwen3-8")
-    assert "llm-arch presets" in str(error.value)
+    assert "llmarch presets" in str(error.value)

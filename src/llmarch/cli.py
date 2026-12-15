@@ -1,4 +1,4 @@
-"""Command line: `llm-arch` and its commands."""
+"""Command line: `llmarch` and its commands."""
 
 import json
 import sys
@@ -8,26 +8,26 @@ from typing import Annotated, NoReturn
 
 import typer
 
-from llm_arch_cli.expr import format_number
-from llm_arch_cli.hardware import (
+from llmarch.expr import format_number
+from llmarch.hardware import (
     Hardware,
     hardware_rows,
     hardware_symbols,
     list_profiles,
     resolve_hardware,
 )
-from llm_arch_cli.hub import HubError
-from llm_arch_cli.memory import InferenceOptions, inference_rows, inference_symbols
-from llm_arch_cli.model import Model
-from llm_arch_cli.options import any_given
-from llm_arch_cli.output import Section, render_json, render_text
-from llm_arch_cli.params import model_rows
-from llm_arch_cli.presets import load_preset, preset_names
-from llm_arch_cli.rows import Row, Rows
-from llm_arch_cli.sources import HF_OPTIONS, Loaded, load_source
-from llm_arch_cli.training import TrainingOptions, training_rows, training_symbols
-from llm_arch_cli.training_memory import per_device_rows, training_memory_rows
-from llm_arch_cli.training_memory_options import (
+from llmarch.hub import HubError
+from llmarch.memory import InferenceOptions, inference_rows, inference_symbols
+from llmarch.model import Model
+from llmarch.options import any_given
+from llmarch.output import Section, render_json, render_text
+from llmarch.params import model_rows
+from llmarch.presets import load_preset, preset_names
+from llmarch.rows import Row, Rows
+from llmarch.sources import HF_OPTIONS, Loaded, load_source
+from llmarch.training import TrainingOptions, training_rows, training_symbols
+from llmarch.training_memory import per_device_rows, training_memory_rows
+from llmarch.training_memory_options import (
     TrainingMemoryOptions,
     resolve_choices,
     training_memory_symbols,
@@ -59,7 +59,7 @@ Sets = Annotated[
 
 
 def fail(error: Exception) -> NoReturn:
-    typer.echo(f"llm-arch: {error}", err=True)
+    typer.echo(f"llmarch: {error}", err=True)
     raise typer.Exit(1)
 
 
@@ -145,7 +145,7 @@ def main(
         typer.Option(
             "--hardware",
             metavar="PATH|NAME",
-            help="A hardware profile: a .json path, or a name from `llm-arch hardware`.",
+            help="A hardware profile: a .json path, or a name from `llmarch hardware`.",
         ),
     ] = None,
     devices: Annotated[

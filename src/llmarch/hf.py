@@ -11,7 +11,7 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from llm_arch_cli.model import Model, parse_model
+from llmarch.model import Model, parse_model
 
 # Families the model file cannot express: hybrid linear-attention or state-space layers,
 # per-layer embeddings, MLA variants with extra modules.

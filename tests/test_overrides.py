@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from llm_arch_cli.hf import ConfigError, import_config
-from llm_arch_cli.overrides import MISSING, OverrideError, apply_overrides
+from llmarch.hf import ConfigError, import_config
+from llmarch.overrides import MISSING, OverrideError, apply_overrides
 
 QWEN3_8B = json.loads(
     (Path(__file__).parent / "fixtures" / "hf_configs" / "qwen3-8b.json").read_text(

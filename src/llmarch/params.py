@@ -6,9 +6,9 @@ gets no row, so totals list only the terms that exist.
 
 from dataclasses import dataclass
 
-from llm_arch_cli.expr import Number, format_number
-from llm_arch_cli.model import Model
-from llm_arch_cli.rows import Fact, Row, Rows
+from llmarch.expr import Number, format_number
+from llmarch.model import Model
+from llmarch.rows import Fact, Row, Rows
 
 GLU_NAMES = {"silu": "SwiGLU", "gelu": "GeGLU", "relu": "ReGLU"}
 ACT_NAMES = {"silu": "SiLU", "gelu": "GELU", "relu": "ReLU"}

@@ -1,4 +1,4 @@
-# llm-arch-cli
+# llmarch
 
 Command-line calculator for decoder-only Transformer LLMs. From a JSON architecture (a Hugging Face
 `config.json`, a model file or one of 21 shipped models) it counts parameters per component (token
@@ -17,11 +17,11 @@ this project is the reference implementation.
 Requires [uv](https://docs.astral.sh/uv/). From a clone of this repository:
 
 ```bash
-uv tool install .            # puts llm-arch on the PATH
-uvx --from . llm-arch --help # or run it without installing
+uv tool install .            # puts llmarch on the PATH
+uvx --from . llmarch --help # or run it without installing
 ```
 
-For development: `uv sync`, then `uv run llm-arch`.
+For development: `uv sync`, then `uv run llmarch`.
 
 ## Examples
 
@@ -31,7 +31,7 @@ The model comes from exactly one of `--preset`, `--arch-model PATH`, `--hf-confi
 ### Parameters
 
 ```console
-$ llm-arch --preset qwen3-8b
+$ llmarch --preset qwen3-8b
 ...
 Parameters
   Token embedding                       622 329 856  ≈ 622 M
@@ -50,7 +50,7 @@ Parameters
 ### Training time and cost
 
 ```console
-$ llm-arch --preset qwen3-8b --tokens 36e12 --seq-len 4096 --hardware h100-sxm --devices 64 --price-per-hour 150
+$ llmarch --preset qwen3-8b --tokens 36e12 --seq-len 4096 --hardware h100-sxm --devices 64 --price-per-hour 150
 ...
 Training
   FLOPs per token                       5.277 × 10^10 FLOPs
@@ -69,7 +69,7 @@ Without `--tokens` the Chinchilla ratio of 20 tokens per active parameter is use
 ### Inference memory
 
 ```console
-$ llm-arch --preset qwen3-8b --context 32768 --batch 8 --weight-bits 4.5
+$ llmarch --preset qwen3-8b --context 32768 --batch 8 --weight-bits 4.5
 ...
 Inference memory
   Weights                               4 607 288 640 B  ≈ 4.29 GiB  (quantization scales count only as far as w_bits includes them)
@@ -84,22 +84,22 @@ Training memory (full, LoRA or QLoRA; precision, optimizer, checkpointing and mo
 ### Shipped models and hardware
 
 ```console
-$ llm-arch presets
+$ llmarch presets
 command-r-35b          Command R 35B             32.30 B parameters
 ...
-$ llm-arch hardware
+$ llmarch hardware
 a100-sxm-80gb    shipped  NVIDIA A100 SXM 80GB, 1 GPU: 1 × 312 TFLOPS, mfu 0.4
 b200             shipped  NVIDIA B200, 1 GPU: 1 × 2250 TFLOPS, mfu 0.4
 h100-sxm         shipped  NVIDIA H100 SXM, 1 GPU: 1 × 989.5 TFLOPS, mfu 0.4
 ...
 ```
 
-Your own profiles go in `~/.config/llm-arch/hardware/` (or `LLM_ARCH_HARDWARE_DIR`).
+Your own profiles go in `~/.config/llmarch/hardware/` (or `LLMARCH_HARDWARE_DIR`).
 
 ### Converting a Hugging Face config
 
 ```console
-$ llm-arch convert --hf-config examples/config-missing-kv-heads.json --set num_key_value_heads=8 -o mistral.json
+$ llmarch convert --hf-config examples/config-missing-kv-heads.json --set num_key_value_heads=8 -o mistral.json
 --set num_key_value_heads=8 filled a key the config lacks
 wrote mistral.json
 ```
