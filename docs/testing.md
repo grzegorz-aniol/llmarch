@@ -26,6 +26,8 @@ uv run pytest tests/test_x.py -k name   # one test
   preset, downloaded once from the Hub; tests never use the network.
 - **Hub responses** - `tests/fixtures/hub/` holds recorded answers of the Hub API; the tests
   replace `hub._get` with a lookup in them.
+- **Web engine parity** - `tests/test_training_memory.py` pins five training-memory scenarios to
+  the results of the web calculator's `js/engine.js`, computed once with Node.
 - **Documentation** - `tests/test_docs.py` runs `scripts/check_docs.py`, so broken
   links and orphaned documents fail the suite.
 

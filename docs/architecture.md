@@ -56,10 +56,6 @@ defined by the properties section, so `model_rows` builds the properties first.
 
 ## Code map
 
-<!-- Where things live, one line each:
-- `src/<package>/<module>.py` - what lives there.
-Sketch the pattern for repeated structures instead of listing every file. -->
-
 - `src/llm_arch_cli/expr.py` - formula evaluator, substitution and number formatting.
 - `src/llm_arch_cli/schema.py` - validation of JSON against a dataclass, shared by model files
   and hardware profiles.
@@ -72,7 +68,9 @@ Sketch the pattern for repeated structures instead of listing every file. -->
 - `src/llm_arch_cli/training_memory_options.py` - its choices and the bytes each implies.
 - `src/llm_arch_cli/options.py` - checks of numeric options shared by those sections.
 - `src/llm_arch_cli/rows.py` - `Row`, `Fact` and the `Rows` builder that evaluates formulas.
-- `src/llm_arch_cli/params.py` - architecture facts and parameter rows of a model.
+- `src/llm_arch_cli/params.py` - architecture facts and parameter rows of a model; the formulas
+  are in [formulas](formulas.md).
+- `src/llm_arch_cli/output.py` - the text table, `--explain` and `--json` rendering.
 - `src/llm_arch_cli/hf.py` - `config.json` import; see [Hugging Face import](hf-import.md).
 - `src/llm_arch_cli/cli.py` - the `typer` app: commands, options, error and warning output.
 - `src/llm_arch_cli/sources.py` - the four model source options, exactly one per call.

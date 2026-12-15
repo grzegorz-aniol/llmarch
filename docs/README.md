@@ -19,6 +19,7 @@ for every change, then only the subject you touch; you do not need every sibling
 | Importing a Hugging Face `config.json`: families, defaults, errors | [Hugging Face import](hf-import.md) |
 | Commands, options, output streams and exit codes | [Command line](cli.md) |
 | Hardware profiles: fields, lookup, options | [Hardware profile](hardware-profile.md) |
+| Parameter formulas, and where every other formula lives | [Formulas](formulas.md) |
 | Training estimate: FLOPs, tokens, budgets, time, cost and their assumptions | [Training estimate](training.md) |
 | Memory estimate: inference and training memory and their assumptions | [Memory estimate](memory.md) |
 | Setup, commands, agent configuration, contribution workflow | [Development](development.md) |
