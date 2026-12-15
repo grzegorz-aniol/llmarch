@@ -65,6 +65,7 @@ Sketch the pattern for repeated structures instead of listing every file. -->
 - `src/llm_arch_cli/model.py` - model file schema (dataclasses), loading and validation;
   the format is in [model file](model-file.md).
 - `src/llm_arch_cli/hardware.py` - hardware profiles; see [hardware profile](hardware-profile.md).
+- `src/llm_arch_cli/training.py` - the Training section; see [training estimate](training.md).
 - `src/llm_arch_cli/rows.py` - `Row`, `Fact` and the `Rows` builder that evaluates formulas.
 - `src/llm_arch_cli/params.py` - architecture facts and parameter rows of a model.
 - `src/llm_arch_cli/hf.py` - `config.json` import; see [Hugging Face import](hf-import.md).

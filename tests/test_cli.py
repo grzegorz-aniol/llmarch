@@ -165,3 +165,21 @@ def test_hardware_command_lists_shipped_profiles():
     assert result.exit_code == 0
     assert any(line.startswith("rx7900") and "1 × 123 TFLOPS, mfu 0.4" in line
                for line in result.stdout.splitlines())  # fmt: skip
+
+
+def test_training_section_appears_with_token_options_or_hardware():
+    assert "\nTraining\n" not in run("--preset", "qwen3-8b").stdout
+    assert "\nTraining\n" in run("--preset", "qwen3-8b", "--tokens", "36e12").stdout
+    assert "\nTraining\n" in run("--preset", "qwen3-8b", "--hardware", "h100-sxm").stdout
+
+
+def test_contradicting_token_options_are_one_error_line():
+    result = run("--preset", "qwen3-8b", "--tokens", "1e12", "--tokens-per-param", "20")
+    assert result.exit_code == 1
+    assert result.stderr == "llm-arch: give --tokens or --tokens-per-param, not both\n"
+
+
+def test_any_main_option_with_a_command_is_an_error():
+    for options in (["--devices", "0"], ["--tokens", "1e12"], ["--explain"]):
+        result = run(*options, "presets")
+        assert result.exit_code == 1, options

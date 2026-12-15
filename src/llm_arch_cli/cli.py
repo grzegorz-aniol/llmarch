@@ -2,13 +2,13 @@
 
 import json
 import sys
+from collections.abc import Callable
 from pathlib import Path
-from typing import Annotated, Any, NoReturn
+from typing import Annotated, NoReturn
 
 import typer
 
 from llm_arch_cli.hardware import (
-    Hardware,
     hardware_rows,
     hardware_symbols,
     list_profiles,
@@ -20,6 +20,7 @@ from llm_arch_cli.params import model_rows
 from llm_arch_cli.presets import load_preset, preset_names
 from llm_arch_cli.rows import Rows
 from llm_arch_cli.sources import HF_OPTIONS, Loaded, load_source
+from llm_arch_cli.training import TrainingOptions, training_rows, training_symbols
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 
@@ -51,19 +52,11 @@ def fail(error: Exception) -> NoReturn:
     raise typer.Exit(1)
 
 
-def _load(**options: Any) -> Loaded:
-    """The model from the source options, or a one-line error and exit code 1."""
+def attempt[**P, T](call: Callable[P, T], *args: P.args, **kwargs: P.kwargs) -> T:
+    """The call's result, or its error as one line on stderr and exit code 1."""
     try:
-        return load_source(**options)
+        return call(*args, **kwargs)
     except (ValueError, LookupError, OSError, HubError) as error:
-        fail(error)
-
-
-def _hardware(profile: str | None, overrides: dict[str, float | None]) -> Hardware | None:
-    """The hardware from `--hardware` and its options, or a one-line error and exit code 1."""
-    try:
-        return resolve_hardware(profile, overrides)
-    except (ValueError, LookupError, OSError) as error:
         fail(error)
 
 
@@ -102,6 +95,17 @@ def main(
     price_per_hour: Annotated[
         float | None, typer.Option("--price-per-hour", help="Price of all devices per hour.")
     ] = None,
+    tokens: Annotated[
+        float | None,
+        typer.Option(
+            "--tokens",
+            help="Training tokens, e.g. 15e12. Default: Chinchilla's 20 per active parameter.",
+        ),
+    ] = None,
+    tokens_per_param: Annotated[
+        float | None,
+        typer.Option("--tokens-per-param", help="Training tokens per active parameter."),
+    ] = None,
     as_json: Annotated[
         bool, typer.Option("--json", help="Raw values with formulas, as JSON.")
     ] = False,
@@ -120,21 +124,29 @@ def main(
         "price_per_hour": price_per_hour,
     }
     if ctx.invoked_subcommand:
-        options = (arch_model, hf_config, hf_repo, preset, sets, hardware, *overrides.values())
-        if any(v is not None for v in options) or as_json or explain:
+        # The enum lives in typer's private Click copy, so it is compared by name.
+        sources = (ctx.get_parameter_source(name) for name in ctx.params)
+        if any(source is not None and source.name != "DEFAULT" for source in sources):
             fail(
                 ValueError(f"model options go without a command, not with {ctx.invoked_subcommand}")
             )
         return
-    loaded = _load(
-        arch_model=arch_model, hf_config=hf_config, hf_repo=hf_repo, preset=preset, sets=sets or []
-    )
-    machine = _hardware(hardware, overrides)
+    loaded = attempt(
+        load_source,
+        arch_model=arch_model, hf_config=hf_config, hf_repo=hf_repo, preset=preset, sets=sets or [],
+    )  # fmt: skip
+    machine = attempt(resolve_hardware, hardware, overrides)
+    training = TrainingOptions(tokens, tokens_per_param)
+    given = attempt(training_symbols, training)
     rows = model_rows(loaded.model)
     sections = [("Model", rows.properties), ("Parameters", rows.parameters)]
     if machine is not None:
         rows.symbols.update(hardware_symbols(machine))
         sections.append(("Hardware", hardware_rows(machine, Rows(rows.symbols))))
+    if machine is not None or training.given:
+        rows.symbols.update(given)
+        moe = loaded.model.moe is not None
+        sections.append(("Training", training_rows(Rows(rows.symbols), moe)))
     name, found = loaded.model.name, notes(loaded)
     if as_json:
         typer.echo(render_json(name, sections, found), nl=False)
@@ -174,7 +186,9 @@ def convert(
     ] = None,
 ) -> None:
     """Write the model file of a Hugging Face config, to read, edit and keep."""
-    loaded = _load(hf_config=hf_config, hf_repo=hf_repo, sets=sets or [], allowed=HF_OPTIONS)
+    loaded = attempt(
+        load_source, hf_config=hf_config, hf_repo=hf_repo, sets=sets or [], allowed=HF_OPTIONS
+    )
     for note in notes(loaded):
         typer.echo(note, err=True)
     text = json.dumps(loaded.data, indent=2, ensure_ascii=False) + "\n"

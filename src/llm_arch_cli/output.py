@@ -2,6 +2,7 @@
 
 import json
 from collections.abc import Sequence
+from typing import assert_never
 
 from llm_arch_cli.expr import Number, format_number
 from llm_arch_cli.rows import Fact, Row
@@ -27,7 +28,7 @@ def _human_count(value: Number) -> str:
 def display(row: Row) -> str:
     """The value as people read it; the exact value stays in `--json` and `--explain`."""
     match row.unit:
-        case "params":
+        case "params" | "count":
             human = _human_count(row.value)
             return format_number(row.value) + (f"  {human}" if human else "")
         case "percent":
@@ -39,7 +40,7 @@ def display(row: Row) -> str:
         case "per_hour":
             return f"{format_number(round(row.value, 2))} per hour"
         case _:
-            return format_number(row.value)
+            assert_never(row.unit)
 
 
 def render_text(

@@ -190,13 +190,14 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
   Profiles for H100 SXM, H200 SXM, B200, A100 SXM 80GB, MI300X and RTX 4090, with dense BF16
   peak TFLOPS and memory checked against each vendor page, its URL in `source`. `rx7900` (RX 7900 XTX) already exists, with `mfu` 0.4 measured on
   the card (`docs/research/2026-12-15_rx7900-xtx-mfu.md`, `scripts/bench_gpu_mfu.py`).
-- [ ] **T14. Tokens.** `--tokens`, or `--tokens-per-param`, or the Chinchilla estimate; for MoE,
+- [x] **T14. Tokens.** `--tokens`, or `--tokens-per-param`, or the Chinchilla estimate; for MoE,
   state whether the ratio uses total or active parameters (proposed: active). Rows show D and D / N.
 - [ ] **T15. Training FLOPs.** `6 · N_active · D` plus the attention term as its own row, with the
   sources named; MTP modules counted or not, stated in the note. Needs a sequence length
   (`--seq-len`, required for the training estimate, or the model's context, decided here).
 - [ ] **T16. Time and cost.** From the hardware: compute time in hours and days, device-hours, and
-  cost when the profile has a price. The training section appears only when hardware is given.
+  cost when the profile has a price. (T14 decided: the Training section appears with hardware or a
+  training option; rows that need hardware appear only with it.)
 - [ ] **T17. Inverse questions.** Given `--days` or `--budget` with hardware: how many tokens fit.
   Given a compute budget only: compute-optimal N and D (Chinchilla, `C = 6ND`, `D = 20N`, so
   `N = √(C / 120)`).
