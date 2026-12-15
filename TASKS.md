@@ -136,7 +136,7 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
   required fields, optional sections, allowed values. Loading rejects a missing field, an unknown
   key, a wrong type or range, and contradicting values, each error naming the field. Bounded work
   for any value (no loop over `layers`). Document the schema in `docs/model-file.md`.
-- [ ] **T3. Parameter rows.** Port the parameter formulas: per-layer and all-layer rows for
+- [x] **T3. Parameter rows.** Port the parameter formulas: per-layer and all-layer rows for
   embedding, positions, attention (standard and MLA), short conv, dense MLP, MoE, norms, LM head,
   MTP; total, non-embedding, embedding share, active parameters. Row = id, label, formula,
   substituted formula, value, unit, note. Also the text facts (attention type, query heads per KV

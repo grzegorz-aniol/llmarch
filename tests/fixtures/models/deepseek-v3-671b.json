@@ -1,0 +1,37 @@
+{
+  "name": "DeepSeek-V3 671B",
+  "vocab_size": 129280,
+  "hidden_size": 7168,
+  "num_hidden_layers": 61,
+  "max_position_embeddings": 163840,
+  "position_embedding": "rope",
+  "tie_word_embeddings": false,
+  "lm_head_bias": false,
+  "norm_type": "rmsnorm",
+  "norms_per_layer": 2,
+  "num_attention_heads": 128,
+  "o_proj_bias": false,
+  "mlp_type": "gated",
+  "hidden_act": "silu",
+  "intermediate_size": 18432,
+  "mlp_bias": false,
+  "mla": {
+    "q_lora_rank": 1536,
+    "kv_lora_rank": 512,
+    "qk_nope_head_dim": 128,
+    "qk_rope_head_dim": 64,
+    "v_head_dim": 128
+  },
+  "moe": {
+    "num_experts": 256,
+    "num_experts_per_tok": 8,
+    "moe_intermediate_size": 2048,
+    "num_moe_layers": 58,
+    "n_shared_experts": 1,
+    "shared_expert_intermediate_size": 2048,
+    "router_bias": true
+  },
+  "mtp": {
+    "num_nextn_predict_layers": 1
+  }
+}

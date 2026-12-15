@@ -38,6 +38,21 @@ Python `eval`.
 `int` for a whole result and a `float` otherwise, so parameter counts and FLOPs stay exact
 beyond float precision and `ceil`/`floor` cannot be off by one from rounding.
 
+### Rows
+
+A section of the output is a list of rows built on one dict of symbols shared by all sections:
+the model's fields under their formula symbols (`model_symbols`), then every row's value under
+its id, so a later formula can use an earlier result (`P_total` uses `P_attn_all`). A `Row` is a
+number with its formula, the formula with numbers filled in, a unit and a note; a `Fact` is a
+statement in words with the fields it follows from.
+
+**Rule:** a component the model does not have gets no row and no symbol, so a total's formula
+lists only the terms that exist and `--explain` never shows a row of zeros for a missing feature.
+A row id never reuses an existing symbol (`Rows.add` refuses it).
+
+**Sensitive:** sections run in order on the shared symbols. Parameters use `L_att` and `L_dense`
+defined by the properties section, so `model_rows` builds the properties first.
+
 ## Code map
 
 <!-- Where things live, one line each:
@@ -47,4 +62,6 @@ Sketch the pattern for repeated structures instead of listing every file. -->
 - `src/llm_arch_cli/expr.py` - formula evaluator, substitution and number formatting.
 - `src/llm_arch_cli/model.py` - model file schema (dataclasses), loading and validation;
   the format is in [model file](model-file.md).
+- `src/llm_arch_cli/rows.py` - `Row`, `Fact` and the `Rows` builder that evaluates formulas.
+- `src/llm_arch_cli/params.py` - architecture facts and parameter rows of a model.
 - `src/llm_arch_cli/data/hardware/` - shipped hardware profiles (JSON).

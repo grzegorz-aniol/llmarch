@@ -19,6 +19,9 @@ uv run pytest tests/test_x.py -k name   # one test
 
 - **Unit** - `tests/`, no network or external services; fast enough to run on
   every change.
+- **Fixtures** - `tests/fixtures/models/` holds model files of real models, converted from the
+  web calculator's presets; their parameter counts are checked against the Hub safetensors
+  counts.
 - **Documentation** - `tests/test_docs.py` runs `scripts/check_docs.py`, so broken
   links and orphaned documents fail the suite.
 
