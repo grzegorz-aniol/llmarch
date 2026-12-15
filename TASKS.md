@@ -223,7 +223,7 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
 - [x] **T22. Formulas document.** `docs/formulas.md` owns the parameter formulas and routes to the
   training and memory formulas, which keep their homes (one owner per rule); `docs/architecture.md`
   has the real code map.
-- [ ] **T23. README.** What it does, install (`uvx`, `uv tool install`), one example per command
+- [x] **T23. README.** What it does, install (`uvx`, `uv tool install`), one example per command
   with real output.
 - [ ] **T24. Repository and release.** After Phase 0 decisions: licence file, GitHub repository,
   CI running `uv run pytest` and `uv run ruff check`, optional PyPI release.
