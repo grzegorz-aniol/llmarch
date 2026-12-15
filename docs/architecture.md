@@ -64,6 +64,7 @@ Sketch the pattern for repeated structures instead of listing every file. -->
   the format is in [model file](model-file.md).
 - `src/llm_arch_cli/rows.py` - `Row`, `Fact` and the `Rows` builder that evaluates formulas.
 - `src/llm_arch_cli/params.py` - architecture facts and parameter rows of a model.
+- `src/llm_arch_cli/hf.py` - `config.json` import; see [Hugging Face import](hf-import.md).
 - `src/llm_arch_cli/presets.py` - lists and loads the shipped model files.
 - `src/llm_arch_cli/data/presets/` - 21 real models as model files, each with its Hub
   reference count; the name of a preset is its file name without `.json`.

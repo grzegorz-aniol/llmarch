@@ -148,8 +148,8 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
 
 ## Phase 2: Hugging Face input
 
-- [ ] **T5. config.json import.** Port `fromHFConfig` with its family fixes, warnings, deny-list
-  (unsupported families rejected with a reason) and `explainHFCount`, producing a model file
+- [x] **T5. config.json import.** Port `fromHFConfig` with its family fixes, warnings and deny-list
+  (unsupported families rejected with a reason), producing a model file
   (T2). A required value the config does not determine is an error that names the config key to
   supply with `--set`, never a guess. Done when the `config.json` of every preset (stored as test
   fixtures, no network in tests) imports to the preset's model file.
@@ -160,7 +160,9 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
   same call with `--set` succeeds.
 - [ ] **T7. Hub fetch.** `--hf-repo ORG/NAME` reads `config.json` and the safetensors total from the
   Hub API with `urllib`, never weights; `HF_TOKEN` from the environment for gated repos; 401
-  reported as "not found, private or gated". Reference count and the difference shown next to ours.
+  reported as "not found, private or gated". The repo's count fills the model's `reference` section; the known gaps of
+  `explainHFCount` (tied head stored twice, the vision part of a multimodal model) go into
+  `not_parameters` with a note, so the difference shown next to ours is explained.
   Tests use recorded responses.
 - [ ] **T8. `llm-arch convert`.** Writes the model file from `--hf-config` or `--hf-repo`, with
   `--set` applied and the import warnings printed to stderr.
