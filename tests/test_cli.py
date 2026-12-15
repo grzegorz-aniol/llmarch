@@ -81,7 +81,7 @@ def test_main_command_prints_model_facts_and_parameters():
     assert lines[0] == "Qwen3 8B"
     assert "Model" in lines and "Parameters" in lines
     total = next(line for line in lines if "Total parameters" in line)
-    assert total.split()[-4:] == ["8", "190", "735", "360"]
+    assert total.endswith("8\u202f190\u202f735\u202f360  ≈ 8.19 B")
     assert "Notes" not in lines
 
 
@@ -123,3 +123,22 @@ def test_presets_lists_name_title_and_total():
     lines = result.stdout.splitlines()
     assert len(lines) == 21
     assert lines[0].split() == ["command-r-35b", "Command", "R", "35B", "32.30", "B", "parameters"]
+
+
+def test_json_output_has_every_row_with_its_formula():
+    result = run("--preset", "deepseek-v3-671b", "--json")
+    assert result.exit_code == 0, result.output
+    data = json.loads(result.stdout)
+    rows = {r["id"]: r for r in data["sections"]["parameters"]}
+    assert rows["P_total"]["value"] == 684_489_845_504
+    assert rows["P_mtp"]["formula"].startswith("n_mtp · (")
+
+
+def test_explain_shows_formulas_in_the_table():
+    result = run("--preset", "qwen3-8b", "--explain")
+    assert "P_total = P_emb + P_attn_all + P_mlp_all + P_norm_all + P_head" in result.stdout
+
+
+def test_output_flags_go_without_a_command():
+    result = run("--json", "presets")
+    assert result.exit_code == 1 and "model options go without a command" in result.stderr

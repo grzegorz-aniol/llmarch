@@ -13,7 +13,7 @@ Owner of: the commands, their options and what they print. Code: `src/llm_arch_c
 
 ```text
 llm-arch (--arch-model PATH | --hf-config PATH | --hf-repo ORG/NAME | --preset NAME)
-         [--set KEY=VALUE ...]
+         [--set KEY=VALUE ...] [--json | --explain]
 llm-arch convert (--hf-config PATH | --hf-repo ORG/NAME) [--set KEY=VALUE ...] [-o FILE]
 llm-arch presets
 ```
@@ -24,6 +24,24 @@ llm-arch presets
   stdout or `FILE`, to read, edit and load with `--arch-model`. Its notes go to stderr, so the
   output can be piped.
 - **`presets`** lists the shipped models: the name for `--preset`, the display name, the total.
+
+## Output
+
+Code: `src/llm_arch_cli/output.py`.
+
+- **Table** (default): one aligned table per section, the row's note in parentheses. Counts
+  have their digits grouped with a narrow no-break space; parameter counts from a million on
+  add a human figure (`8 190 735 360  ≈ 8.19 B`); percentages show one decimal, ratios three.
+  These are display roundings only: the exact value is in `--json` and `--explain`.
+- **`--explain`**: under every number, its formula in symbols and the same formula with the
+  numbers filled in (`P_total = P_emb + ...`, `= 622 329 856 + ...`); under every fact, the rule
+  it follows from.
+- **`--json`**: `{"name", "sections": {"model": [...], "parameters": [...]}, "notes": [...]}`.
+  A number row has `id`, `label`, `value` (exact: an integer when whole), `unit`, `formula`,
+  `substituted` and `note` when there is one; a fact has `id`, `label`, `text`, `rule`.
+
+**Rule:** the output never computes a number of its own: every value shown is a row's value,
+which is its formula evaluated ([architecture](architecture.md#formula-evaluator)).
 
 **Rule:** the model comes from exactly one source option, named explicitly; none or two is an
 error listing the options. `--set` works only with `--hf-config` and `--hf-repo`

@@ -172,8 +172,8 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
 - [x] **T9. CLI.** The commands of the Design sketch, with `typer`, including `llm-arch presets`
   and `--preset NAME` (`llm-arch hardware` comes with T12). Exactly one model source option is required;
   none or two is an error listing the four. Exit code ≠ 0 with a one-line reason on bad input.
-- [ ] **T10. Output formats.** Aligned table with grouped thousands and human units (B params,
-  GiB, days, PFLOP/s-days), `--json` with raw numbers, `--explain` with formulas. Import warnings
+- [x] **T10. Output formats.** Aligned table with grouped thousands and human units (B params;
+  GiB, days and FLOPs come with the rows that need them), `--json` with raw numbers, `--explain` with formulas. Import warnings
   and `--set` changes printed under the table.
 - [ ] **T11. Examples.** `examples/` with a hand-written small model, a dense and an MoE model, a
   config.json with a missing key (run with `--set`), and a hardware profile. A test runs the CLI on

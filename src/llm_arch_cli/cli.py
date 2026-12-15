@@ -8,7 +8,7 @@ from typing import Annotated, Any, NoReturn
 import typer
 
 from llm_arch_cli.hub import HubError
-from llm_arch_cli.output import render_text
+from llm_arch_cli.output import render_json, render_text
 from llm_arch_cli.params import model_rows
 from llm_arch_cli.presets import load_preset, preset_names
 from llm_arch_cli.sources import HF_OPTIONS, Loaded, load_source
@@ -65,13 +65,20 @@ def main(
     hf_repo: HfRepo = None,
     preset: Preset = None,
     sets: Sets = None,
+    as_json: Annotated[
+        bool, typer.Option("--json", help="Raw values with formulas, as JSON.")
+    ] = False,
+    explain: Annotated[
+        bool, typer.Option("--explain", help="Show the formula behind every number.")
+    ] = False,
 ) -> None:
     """Parameters, memory and training estimates of decoder-only Transformer LLMs.
 
     The model comes from exactly one of --arch-model, --hf-config, --hf-repo, --preset.
     """
     if ctx.invoked_subcommand:
-        if any(v is not None for v in (arch_model, hf_config, hf_repo, preset, sets)):
+        options = (arch_model, hf_config, hf_repo, preset, sets)
+        if any(v is not None for v in options) or as_json or explain:
             fail(
                 ValueError(f"model options go without a command, not with {ctx.invoked_subcommand}")
             )
@@ -81,7 +88,11 @@ def main(
     )
     rows = model_rows(loaded.model)
     sections = [("Model", rows.properties), ("Parameters", rows.parameters)]
-    typer.echo(render_text(loaded.model.name, sections, notes(loaded)), nl=False)
+    name, found = loaded.model.name, notes(loaded)
+    if as_json:
+        typer.echo(render_json(name, sections, found), nl=False)
+    else:
+        typer.echo(render_text(name, sections, found, explain), nl=False)
 
 
 @app.command()
