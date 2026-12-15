@@ -212,3 +212,16 @@ def test_a_budget_without_hardware_is_one_error_line():
     result = run("--preset", "qwen3-8b", "--days", "3")
     assert result.exit_code == 1
     assert result.stderr.startswith("llm-arch: --days needs hardware")
+
+
+def test_inference_memory_section_with_context():
+    assert "\nInference memory\n" not in run("--preset", "qwen3-8b").stdout
+    result = run("--preset", "qwen3-8b", "--context", "32768")
+    assert result.exit_code == 0, result.output
+    assert "147 456 B  ≈ 144 KiB" in result.stdout
+
+
+def test_inference_options_without_context_are_one_error_line():
+    result = run("--preset", "qwen3-8b", "--batch", "8")
+    assert result.exit_code == 1
+    assert result.stderr.startswith("llm-arch: the inference estimate needs --context")

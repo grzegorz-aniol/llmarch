@@ -1,11 +1,13 @@
+import re
+
 import pytest
 
 from llm_arch_cli.hardware import Hardware, hardware_symbols
+from llm_arch_cli.options import OptionError
 from llm_arch_cli.params import model_rows
 from llm_arch_cli.presets import load_preset
 from llm_arch_cli.rows import Rows
 from llm_arch_cli.training import (
-    TrainingError,
     TrainingOptions,
     training_rows,
     training_symbols,
@@ -64,18 +66,18 @@ def test_moe_uses_active_parameters_and_also_shows_all():
         ({"tokens_per_param": -5}, "--tokens-per-param -5: must be a finite number above 0"),
         ({"tokens": float("nan")}, "--tokens nan: must be a finite"),
         ({"tokens": float("inf")}, "--tokens inf: must be a finite"),
-        ({"seq_len": 0}, "--seq-len 0: must be 1 to the model's context, 4096"),
-        ({"seq_len": 4097}, "--seq-len 4097: must be 1 to the model's context, 4096"),
+        ({"seq_len": 0}, "--seq-len 0: must be 1 to 4096 (the model's context)"),
+        ({"seq_len": 4097}, "--seq-len 4097: must be 1 to 4096 (the model's context)"),
     ],
 )
 def test_rejects_contradicting_or_out_of_range_options(options, message):
-    with pytest.raises(TrainingError, match=message):
+    with pytest.raises(OptionError, match=re.escape(message)):
         training_symbols(TrainingOptions(**options), 4096, None)
 
 
 @pytest.mark.parametrize("hardware", [H100X64, Hardware("free", 1, 100, 0.5, price_per_hour=0)])
 def test_a_money_budget_needs_a_price_above_zero(hardware):
-    with pytest.raises(TrainingError, match="--budget needs a price above 0"):
+    with pytest.raises(OptionError, match="--budget needs a price above 0"):
         training_symbols(TrainingOptions(budget=100), 4096, hardware)
 
 

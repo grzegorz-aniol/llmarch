@@ -16,6 +16,7 @@ llm-arch (--arch-model PATH | --hf-config PATH | --hf-repo ORG/NAME | --preset N
          [--set KEY=VALUE ...]
          [--hardware PATH|NAME] [--devices N] [--tflops-per-device F] [--mfu F] [--price-per-hour P]
          [--tokens N | --tokens-per-param R | --flops C | --days T | --budget M] [--seq-len N]
+         [--context T [--batch B] [--weight-bits W] [--kv-bits K]]
          [--json | --explain]
 llm-arch convert (--hf-config PATH | --hf-repo ORG/NAME) [--set KEY=VALUE ...] [-o FILE]
 llm-arch presets
@@ -30,7 +31,8 @@ llm-arch hardware
 - **`presets`** lists the shipped models: the name for `--preset`, the display name, the total.
 - **`hardware`** lists the hardware profiles found ([hardware profile](hardware-profile.md)).
   With hardware given, the main command adds a Hardware section; with hardware or a token option,
-  a Training section ([training estimate](training.md)).
+  a Training section ([training estimate](training.md)); with `--context`, an Inference memory
+  section ([memory estimate](memory.md)).
 
 ## Examples
 

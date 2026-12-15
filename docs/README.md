@@ -20,6 +20,7 @@ for every change, then only the subject you touch; you do not need every sibling
 | Commands, options, output streams and exit codes | [Command line](cli.md) |
 | Hardware profiles: fields, lookup, options | [Hardware profile](hardware-profile.md) |
 | Training estimate: FLOPs, tokens, budgets, time, cost and their assumptions | [Training estimate](training.md) |
+| Memory estimate: inference memory and its assumptions | [Memory estimate](memory.md) |
 | Setup, commands, agent configuration, contribution workflow | [Development](development.md) |
 | Test layers, how to run and write tests | [Testing](testing.md) |
 | Dated research, spikes and evaluations | [Research](research/README.md) |

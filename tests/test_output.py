@@ -72,3 +72,16 @@ def test_json_keeps_raw_values_and_formulas():
 )  # fmt: skip
 def test_durations_keep_three_significant_digits_when_short(value, unit, shown):
     assert display(Row("t", "t", "x", "x", value, unit)) == shown
+
+
+@pytest.mark.parametrize(
+    ("value", "shown"),
+    [
+        (512, "512 B"),
+        (1_048_575, "1\u202f048\u202f575 B  ≈ 1 MiB"),
+        (147_456, "147 456 B  ≈ 144 KiB"),
+        (16_381_470_720, "16 381 470 720 B  ≈ 15.3 GiB"),
+    ],
+)
+def test_bytes_add_binary_units_from_a_kibibyte(value, shown):
+    assert display(Row("m", "m", "x", "x", value, "bytes")) == shown

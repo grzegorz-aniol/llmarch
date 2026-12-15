@@ -9,13 +9,17 @@ from typing import Annotated, NoReturn
 import typer
 
 from llm_arch_cli.hardware import (
+    Hardware,
     hardware_rows,
     hardware_symbols,
     list_profiles,
     resolve_hardware,
 )
 from llm_arch_cli.hub import HubError
-from llm_arch_cli.output import render_json, render_text
+from llm_arch_cli.memory import InferenceOptions, inference_rows, inference_symbols
+from llm_arch_cli.model import Model
+from llm_arch_cli.options import any_given
+from llm_arch_cli.output import Section, render_json, render_text
 from llm_arch_cli.params import model_rows
 from llm_arch_cli.presets import load_preset, preset_names
 from llm_arch_cli.rows import Rows
@@ -58,6 +62,31 @@ def attempt[**P, T](call: Callable[P, T], *args: P.args, **kwargs: P.kwargs) -> 
         return call(*args, **kwargs)
     except (ValueError, LookupError, OSError, HubError) as error:
         fail(error)
+
+
+def _sections(
+    model: Model, machine: Hardware | None, training: TrainingOptions, inference: InferenceOptions
+) -> list[Section]:
+    """The result: the model, then each estimate its options ask for.
+
+    The sections share one symbol table, so a later section's formulas can name an earlier
+    section's rows. Invalid options end the command with a one-line error.
+    """
+    context = model.max_position_embeddings
+    training_given = attempt(training_symbols, training, context, machine)
+    inference_given = any_given(inference) and attempt(inference_symbols, inference, context)
+    rows = model_rows(model)
+    sections: list[Section] = [("Model", rows.properties), ("Parameters", rows.parameters)]
+    if machine is not None:
+        rows.symbols.update(hardware_symbols(machine))
+        sections.append(("Hardware", hardware_rows(machine, Rows(rows.symbols))))
+    if machine is not None or any_given(training):
+        rows.symbols.update(training_given)
+        sections.append(("Training", training_rows(Rows(rows.symbols), model)))
+    if inference_given:
+        rows.symbols.update(inference_given)
+        sections.append(("Inference memory", inference_rows(Rows(rows.symbols), model)))
+    return sections
 
 
 def notes(loaded: Loaded) -> list[str]:
@@ -122,6 +151,23 @@ def main(
         int | None,
         typer.Option("--seq-len", help="Training sequence length; adds the attention FLOPs."),
     ] = None,
+    context: Annotated[
+        int | None,
+        typer.Option("--context", help="Tokens held per sequence: adds inference memory."),
+    ] = None,
+    batch: Annotated[
+        int | None, typer.Option("--batch", help="Sequences served at once (default 1).")
+    ] = None,
+    weight_bits: Annotated[
+        float | None,
+        typer.Option(
+            "--weight-bits", help="Bits per weight, e.g. 4.5 for a 4-bit quant (default 16)."
+        ),
+    ] = None,
+    kv_bits: Annotated[
+        float | None,
+        typer.Option("--kv-bits", help="Bits per cached key or value (default 16)."),
+    ] = None,
     as_json: Annotated[
         bool, typer.Option("--json", help="Raw values with formulas, as JSON.")
     ] = False,
@@ -153,15 +199,8 @@ def main(
     )  # fmt: skip
     machine = attempt(resolve_hardware, hardware, overrides)
     training = TrainingOptions(tokens, tokens_per_param, flops, days, budget, seq_len)
-    given = attempt(training_symbols, training, loaded.model.max_position_embeddings, machine)
-    rows = model_rows(loaded.model)
-    sections = [("Model", rows.properties), ("Parameters", rows.parameters)]
-    if machine is not None:
-        rows.symbols.update(hardware_symbols(machine))
-        sections.append(("Hardware", hardware_rows(machine, Rows(rows.symbols))))
-    if machine is not None or training.given:
-        rows.symbols.update(given)
-        sections.append(("Training", training_rows(Rows(rows.symbols), loaded.model)))
+    inference = InferenceOptions(context, batch, weight_bits, kv_bits)
+    sections = _sections(loaded.model, machine, training, inference)
     name, found = loaded.model.name, notes(loaded)
     if as_json:
         typer.echo(render_json(name, sections, found), nl=False)

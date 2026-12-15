@@ -10,11 +10,12 @@ from llm_arch_cli.rows import Fact, Row
 type Section = tuple[str, Sequence[Row | Fact]]
 
 SCALES = ((10**12, "T"), (10**9, "B"), (10**6, "M"))
+BINARY = ((2**40, "TiB"), (2**30, "GiB"), (2**20, "MiB"), (2**10, "KiB"))
 
 
-def _human_count(value: Number) -> str:
-    """`≈ 8.19 B` for large counts, empty below about a million."""
-    for scale, suffix in SCALES:
+def _human(value: Number, scales: Sequence[tuple[int, str]]) -> str:
+    """`≈ 8.19 B` or `≈ 15.3 GiB` in the largest scale reached, empty below the smallest."""
+    for scale, suffix in scales:
         scaled = abs(value) / scale
         # The scale is chosen after rounding, so 999.6 B reads 1 T, not 1e+03 B.
         text = f"{scaled:.3g}"
@@ -36,7 +37,7 @@ def display(row: Row) -> str:
     """The value as people read it; the exact value stays in `--json` and `--explain`."""
     match row.unit:
         case "params" | "count":
-            human = _human_count(row.value)
+            human = _human(row.value, SCALES)
             return format_number(row.value) + (f"  {human}" if human else "")
         case "percent":
             return f"{format_number(round(row.value, 1))} %"
@@ -45,6 +46,9 @@ def display(row: Row) -> str:
         case "flops":
             mantissa, exponent = f"{row.value:.3e}".split("e")
             return f"{float(mantissa):g} × 10^{int(exponent)} FLOPs"
+        case "bytes":
+            human = _human(row.value, BINARY)
+            return f"{format_number(row.value)} B" + (f"  {human}" if human else "")
         case "hours":
             return f"{_duration(row.value)} h"
         case "days":

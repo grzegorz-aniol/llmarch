@@ -5,12 +5,12 @@ The FLOPs are worked out per token first, so a budget (FLOPs, days or money) can
 the tokens it buys.
 """
 
-import math
-from dataclasses import dataclass, fields
+from dataclasses import dataclass
 
 from llm_arch_cli.expr import Number
 from llm_arch_cli.hardware import Hardware
 from llm_arch_cli.model import Model
+from llm_arch_cli.options import OptionError, positive, whole_in_range
 from llm_arch_cli.rows import Fact, Row, Rows
 
 CHINCHILLA_RATIO = 20
@@ -38,10 +38,6 @@ TOKEN_SOURCES = {
 BUDGETS = ("C_set", "days_set", "budget_set")
 
 
-class TrainingError(ValueError):
-    """Training options that contradict each other or are out of range."""
-
-
 @dataclass(frozen=True, slots=True)
 class TrainingOptions:
     tokens: float | None = None
@@ -50,15 +46,6 @@ class TrainingOptions:
     days: float | None = None
     budget: float | None = None
     seq_len: int | None = None
-
-    @property
-    def given(self) -> bool:
-        return any(getattr(self, f.name) is not None for f in fields(self))
-
-
-def _whole(value: float) -> Number:
-    """15e12 from the command line is a float; a whole one is shown as an integer."""
-    return int(value) if value.is_integer() else value
 
 
 def _hardware_needed(symbol: str, hardware: Hardware | None) -> str | None:
@@ -75,7 +62,7 @@ def training_symbols(
     """The option values under their own symbols, which the rows then name.
 
     Raises:
-        TrainingError: When more than one option sets the tokens, a value is not a finite number
+        OptionError: When more than one option sets the tokens, a value is not a finite number
             above 0, a budget lacks the hardware or price it needs, or the sequence length is
             not 1 to the model's `context`.
     """
@@ -83,21 +70,17 @@ def training_symbols(
     given = {name: value for name, value in given.items() if value is not None}
     if len(given) > 1:
         names = " and ".join(TOKEN_SOURCES[name][1] for name in given)
-        raise TrainingError(f"give one option that sets the training tokens, not {names}")
+        raise OptionError(f"give one option that sets the training tokens, not {names}")
     symbols: dict[str, Number] = {}
     for name, value in given.items():
         symbol, option = TOKEN_SOURCES[name]
-        if not (math.isfinite(value) and value > 0):
-            raise TrainingError(f"{option} {value:g}: must be a finite number above 0")
+        symbols[symbol] = positive(option, value)
         if problem := _hardware_needed(symbol, hardware):
-            raise TrainingError(f"{option} {problem}")
-        symbols[symbol] = _whole(value)
+            raise OptionError(f"{option} {problem}")
     if options.seq_len is not None:
-        if not 1 <= options.seq_len <= context:
-            raise TrainingError(
-                f"--seq-len {options.seq_len}: must be 1 to the model's context, {context}"
-            )
-        symbols["s_set"] = options.seq_len
+        symbols["s_set"] = whole_in_range(
+            "--seq-len", options.seq_len, 1, context, "the model's context"
+        )
     return symbols
 
 

@@ -208,7 +208,7 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
 
 ## Phase 5: memory
 
-- [ ] **T19. Inference memory.** Port the inference formulas: weights at `--weight-bits`, KV cache
+- [x] **T19. Inference memory.** Port the inference formulas: weights at `--weight-bits`, KV cache
   (sliding-window and MLA aware), short-conv state, for `--context` and `--batch`. Shown only when
   those options are given. Reference: Qwen3 8B KV cache 147 456 B per token in BF16.
 - [ ] **T20. Training memory on one GPU.** Port the training-memory formulas: precision modes,
