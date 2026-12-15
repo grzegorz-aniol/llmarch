@@ -25,6 +25,13 @@ def _human_count(value: Number) -> str:
     return ""
 
 
+def _duration(value: Number) -> str:
+    """Three significant digits below 1000 (0.174 h, 868 days), else one decimal."""
+    if abs(value) < 1000:
+        return format_number(float(f"{value:.3g}"))
+    return format_number(round(value, 1))
+
+
 def display(row: Row) -> str:
     """The value as people read it; the exact value stays in `--json` and `--explain`."""
     match row.unit:
@@ -38,6 +45,12 @@ def display(row: Row) -> str:
         case "flops":
             mantissa, exponent = f"{row.value:.3e}".split("e")
             return f"{float(mantissa):g} × 10^{int(exponent)} FLOPs"
+        case "hours":
+            return f"{_duration(row.value)} h"
+        case "days":
+            return f"{_duration(row.value)} days"
+        case "money":
+            return format_number(round(row.value, 2))
         case "tflops":
             return f"{format_number(row.value)} TFLOPS"
         case "per_hour":

@@ -195,7 +195,7 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
 - [x] **T15. Training FLOPs.** `6 · N_active · D` plus the attention term as its own row, with the
   sources named; MTP modules counted or not, stated in the note. Needs a sequence length
   (`--seq-len`, required for the training estimate, or the model's context, decided here).
-- [ ] **T16. Time and cost.** From the hardware: compute time in hours and days, device-hours, and
+- [x] **T16. Time and cost.** From the hardware: compute time in hours and days, device-hours, and
   cost when the profile has a price. (T14 decided: the Training section appears with hardware or a
   training option; rows that need hardware appear only with it.)
 - [ ] **T17. Inverse questions.** Given `--days` or `--budget` with hardware: how many tokens fit.

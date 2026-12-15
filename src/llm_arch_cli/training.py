@@ -1,4 +1,4 @@
-"""The training estimate: tokens and FLOPs; time and cost build on them.
+"""The training estimate: tokens, FLOPs, and with hardware the time and cost.
 
 Rough heuristics by design: every assumption is a row or a note next to the number it shapes.
 """
@@ -16,6 +16,7 @@ PARAM_FLOPS = (
     "2 forward + 4 backward FLOPs per parameter per token, Kaplan et al. 2020; "
     "embeddings counted, {mtp}"
 )
+COMPUTE_ONLY = "compute only: no restarts, evaluation or idle time"
 ATTN_FLOPS = (
     "QKᵀ and AV over the causal context (half the sequence on average), ×3 for the backward "
     "pass; Kaplan et al. 2020, table 1"
@@ -93,7 +94,7 @@ def _attention_rows(rows: Rows, model: Model) -> None:
         rows.add(
             "s_swa",
             "Equivalent length, sliding layers",
-            "2 · min(s, W) − min(s, W) · min(s, W) / s",
+            "2 · min(s, W) − min(s, W)^2 / s",
             "count",
             "the window W caps the attended context; equals s when s ≤ W",
         )
@@ -119,4 +120,19 @@ def training_rows(rows: Rows, model: Model) -> list[Row | Fact]:
             "flops",
             "attention scores not counted: give --seq-len",
         )
+    if "n_dev" in rows.symbols:
+        _time_rows(rows)
     return rows.items
+
+
+def _time_rows(rows: Rows) -> None:
+    """How long the FLOPs take on the hardware, and what that costs when it has a price."""
+    rows.add(
+        "F_eff", "Achieved throughput, all devices", "n_dev · F_dev · mfu", "tflops", "peak × MFU"
+    )
+    rows.add("t_h", "Training time", "C / (F_eff · 10^12) / 3600", "hours", COMPUTE_ONLY)
+    rows.add("t_d", "Training time in days", "t_h / 24", "days")
+    rows.add("dev_h", "Device-hours", "t_h · n_dev", "hours")
+    if "price" in rows.symbols:
+        note = "--price-per-hour or the profile's price"
+        rows.add("cost", "Cost, in the price's currency", "t_h · price", "money", note)

@@ -62,7 +62,6 @@ def test_float_symbols_are_accepted():
         ("x + 1", {"x": float("inf")}, "Symbol x is not a finite number"),
         ("1 / (2 − 2)", {}, "Division by zero"),
         ("1.2.3 + 1", {}, 'Bad number "1.2.3"'),
-        ("2 ^ 3", {}, 'Unexpected "^"'),
         ("(1 + 2", {}, "Unexpected end"),
         ("1 + 2)", {}, 'Unexpected ")"'),
         ("1 2", {}, 'Unexpected "2"'),
@@ -118,3 +117,22 @@ def test_substitute_treats_a_function_name_without_call_as_a_symbol():
 )
 def test_format_number(value, text):
     assert format_number(value) == text
+
+
+@pytest.mark.parametrize(
+    ("formula", "value"),
+    [("10^12", 10**12), ("-2^2", -4), ("2^3^2", 512), ("(-2)^2", 4), ("2^-1", 0.5),
+     ("x^2", 9), ("2 · 10^3 + 1", 2001), ("min(4, 3)^2 / 2", 4.5)],
+)  # fmt: skip
+def test_power_binds_tighter_than_minus_and_associates_right(formula, value):
+    assert evaluate(formula, {"x": -3}) == value
+
+
+@pytest.mark.parametrize(
+    ("formula", "message"),
+    [("2^0.5", "Exponent 1/2 is not a whole number"), ("0^-1", "Division by zero"),
+     ("2^", "Unexpected end of formula")],
+)  # fmt: skip
+def test_power_errors(formula, message):
+    with pytest.raises(FormulaError, match=re.escape(message)):
+        evaluate(formula, {})

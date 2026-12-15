@@ -11,9 +11,9 @@ from llm_arch_cli.training import (
 )
 
 
-def training(preset, **options):
+def training(preset, hardware=None, **options):
     model = load_preset(preset)
-    symbols = model_rows(model).symbols
+    symbols = model_rows(model).symbols | (hardware or {})
     symbols.update(training_symbols(TrainingOptions(**options), model.max_position_embeddings))
     return {r.id: r for r in training_rows(Rows(symbols), model)}, symbols
 
@@ -94,3 +94,23 @@ def test_sliding_window_layers_attend_at_most_the_window(seq_len, equivalent):
     full, swa = symbols["L_full"], symbols["L_swa"]
     expected = 3 * 4 * 2 * 256 * (full * seq_len + swa * equivalent) * 10**12
     assert rows["C_attn"].value == expected
+
+
+H100X64 = {"n_dev": 64, "F_dev": 989.5, "mfu": 0.4}
+
+
+def test_time_and_cost_come_only_with_hardware():
+    rows, _ = training("qwen3-8b")
+    assert not {"F_eff", "t_h", "t_d", "dev_h", "cost"} & set(rows)
+    rows, _ = training("qwen3-8b", H100X64)
+    assert {"F_eff", "t_h", "t_d", "dev_h"} <= set(rows) and "cost" not in rows
+
+
+def test_time_is_flops_over_achieved_throughput():
+    rows, _ = training("qwen3-8b", H100X64 | {"price": 150}, tokens=36e12, seq_len=4096)
+    seconds = rows["C"].value / (64 * 989.5 * 0.4 * 10**12)
+    assert rows["t_h"].value == pytest.approx(seconds / 3600)
+    assert rows["t_d"].value == pytest.approx(seconds / 86400)
+    assert rows["dev_h"].value == pytest.approx(seconds / 3600 * 64)
+    assert rows["cost"].value == pytest.approx(seconds / 3600 * 150)
+    assert "compute only" in rows["t_h"].note

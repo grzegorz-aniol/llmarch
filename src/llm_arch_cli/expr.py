@@ -2,7 +2,8 @@
 
 Every number the tool prints is computed by evaluating the formula string it shows, so the
 explanation cannot drift from the value. Grammar: numbers, identifiers, ``+ - − * · × /``,
-parentheses and the functions ``min max ceil floor``.
+``^`` with a whole exponent (tighter than unary minus, right to left), parentheses and the
+functions ``min max ceil floor``.
 """
 
 import math
@@ -19,7 +20,7 @@ EXPONENT_FROM = 10**21
 
 MULTIPLY = {"*", "·", "×"}
 MINUS = {"-", "−"}
-PUNCTUATION = {"+", "/", "(", ")", ","}
+PUNCTUATION = {"+", "/", "^", "(", ")", ","}
 
 NUMBER = re.compile(r"\d+(\.\d+)?|\.\d+")
 IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
@@ -155,10 +156,23 @@ class _Parser:
         return value
 
     def _factor(self) -> Fraction:
+        if self._next_is("-"):
+            self._take()
+            return -self._factor()
+        base = self._atom()
+        if not self._next_is("^"):
+            return base
+        self._take()
+        exponent = self._factor()
+        if exponent.denominator != 1:
+            raise FormulaError(f"Exponent {exponent} is not a whole number in: {self.formula}")
+        if base == 0 and exponent < 0:
+            raise FormulaError(f"Division by zero in formula: {self.formula}")
+        return base**exponent.numerator
+
+    def _atom(self) -> Fraction:
         token = self._take()
         match token.kind:
-            case "-":
-                return -self._factor()
             case "num":
                 return Fraction(token.text)
             case "(":

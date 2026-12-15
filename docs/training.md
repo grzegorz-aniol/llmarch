@@ -6,7 +6,8 @@ related: ["README.md", "cli.md", "hardware-profile.md", "architecture.md"]
 
 [Documentation index](README.md)
 
-Owner of: how the Training section is built and every assumption in it (tokens, FLOPs). Code:
+Owner of: how the Training section is built and every assumption in it (tokens, FLOPs, time,
+cost). Code:
 `src/llm_arch_cli/training.py`. A rough heuristic by design
 ([product](product.md)): each assumption is a row or a note beside the number it shapes.
 
@@ -38,7 +39,7 @@ enter as the symbols `D_set` and `R_set` so the rows keep the ids `D` and `R` wh
 | --- | --- |
 | Training FLOPs, parameters `C_param` | `6 · P_active · D` |
 | Sequence length `s` | `s_set`, from `--seq-len` |
-| Equivalent length, sliding layers `s_swa` | `2 · min(s, W) − min(s, W) · min(s, W) / s` |
+| Equivalent length, sliding layers `s_swa` | `2 · min(s, W) − min(s, W)^2 / s` |
 | Training FLOPs, attention scores `C_attn` | `3 · n_q · (d_qk + d_v) · (L_att · s) · D` |
 | Training FLOPs `C` | `C_param + C_attn`, or `C_param` without `--seq-len` |
 
@@ -60,3 +61,19 @@ row is left out and the total's note says so; the model's maximum context would 
 A value above `max_position_embeddings` is an error.
 
 FLOPs display as `1.9 × 10^24 FLOPs`; `--json` keeps the exact integer.
+
+## Time and cost
+
+Only with hardware ([hardware profile](hardware-profile.md)):
+
+| Row | Formula | Display |
+| --- | --- | --- |
+| Achieved throughput, all devices `F_eff` | `n_dev · F_dev · mfu` | TFLOPS |
+| Training time `t_h` | `C / (F_eff · 10^12) / 3600` | hours |
+| Training time in days `t_d` | `t_h / 24` | days |
+| Device-hours `dev_h` | `t_h · n_dev` | hours |
+| Cost `cost` | `t_h · price`, only with a price | the price's currency |
+
+Durations show three significant digits below 1 000, one decimal above. The time is compute only, as the row's note says: it assumes the run achieves `mfu` of the dense
+BF16 peak throughout, with no restarts, evaluation or idle devices. `mfu` is the main lever and
+the main uncertainty; the shipped profiles say where theirs comes from.

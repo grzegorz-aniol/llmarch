@@ -23,9 +23,10 @@ never do (**Rule:**), fragile spots (**Sensitive:**). -->
 ### Formula evaluator
 
 `expr.py` evaluates formula strings such as `n_q / n_kv` or `V · d + min(T, W)` against a
-dict of symbol values. Grammar: numbers (`12`, `0.5`), identifiers, `+ - − * · × /`, parentheses
-and the functions `min max ceil floor`. A port of the web calculator's `js/expr.js`, stricter:
-a malformed number, an unknown symbol or function, a wrong argument count, a symbol that is
+dict of symbol values. Grammar: numbers (`12`, `0.5`), identifiers, `+ - − * · × /`, `^` with a
+whole exponent (`10^12`; tighter than unary minus, right to left), parentheses and the functions
+`min max ceil floor`. A port of the web calculator's `js/expr.js`, stricter: a malformed number,
+an unknown symbol or function, a wrong argument count, a fractional exponent, a symbol that is
 not a finite number (booleans included) and a division by zero are `FormulaError`s quoting the
 formula. `substitute` fills formatted values into a formula for `--explain`, and
 `format_number` groups thousands with a narrow no-break space.

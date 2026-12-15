@@ -10,7 +10,9 @@ from typing import Literal
 
 from llm_arch_cli.expr import Number, evaluate, substitute
 
-type Unit = Literal["params", "count", "ratio", "percent", "tflops", "per_hour", "flops"]
+type Unit = Literal[
+    "params", "count", "ratio", "percent", "tflops", "per_hour", "flops", "hours", "days", "money"
+]
 
 
 @dataclass(frozen=True, slots=True)

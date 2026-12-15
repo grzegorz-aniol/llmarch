@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from llm_arch_cli.output import display, render_json, render_text
 from llm_arch_cli.rows import Fact, Row
 
@@ -61,3 +63,12 @@ def test_json_keeps_raw_values_and_formulas():
     assert share == {"id": "share", "label": "Share", "value": 100 / 3, "unit": "percent",
                      "formula": "a / b · 100", "substituted": "1 / 3 · 100", "note": "of all"}  # fmt: skip
     assert data["sections"]["model"][0]["rule"] == "n_kv < n_q"
+
+
+@pytest.mark.parametrize(
+    ("value", "unit", "shown"),
+    [(0.17361, "hours", "0.174 h"), (0.0072338, "days", "0.00723 days"), (868.054, "days", "868 days"),
+     (20831.27, "hours", "20\u202f831.3 h")],
+)  # fmt: skip
+def test_durations_keep_three_significant_digits_when_short(value, unit, shown):
+    assert display(Row("t", "t", "x", "x", value, unit)) == shown

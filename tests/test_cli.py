@@ -189,3 +189,11 @@ def test_any_main_option_with_a_command_is_an_error():
 def test_flops_are_shown_in_scientific_notation():
     result = run("--preset", "qwen3-8b", "--tokens", "36e12", "--seq-len", "4096")
     assert "1.9 × 10^24 FLOPs" in result.stdout
+
+
+def test_training_time_and_cost_with_a_priced_profile():
+    result = run("--preset", "qwen3-8b", "--tokens", "36e12", "--seq-len", "4096",
+                 "--hardware", "h100-sxm", "--devices", "64", "--price-per-hour", "150")  # fmt: skip
+    assert result.exit_code == 0, result.output
+    assert "20\u202f831.3 h" in result.stdout and "868 days" in result.stdout
+    assert "3\u202f124\u202f701.4" in result.stdout
