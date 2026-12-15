@@ -36,30 +36,8 @@ content or name.
 Exactly one of them is required; two, or none, is an error.
 
 **Model file: no defaults.** Every required field is in the file; a missing one is an error that
-names it. A feature the model does not have is an absent section, never a field set to a default
-value. Sketch (names to be fixed in T2):
-
-```json
-{
-  "name": "Qwen3 8B",
-  "vocab_size": 151936,
-  "hidden_size": 4096,
-  "layers": 36,
-  "context": 40960,
-  "embedding": { "positions": "rope", "tied": false },
-  "norm": { "type": "rmsnorm", "per_layer": 2, "position": "pre" },
-  "block": { "parallel": false },
-  "attention": { "type": "standard", "heads": 32, "kv_heads": 8, "head_dim": 128,
-                 "qkv_bias": false, "out_bias": false, "qk_norm": "per_head" },
-  "mlp": { "type": "gated", "activation": "silu", "size": 12288, "bias": false }
-}
-```
-
-Optional sections, each complete when present: `moe` (experts, top-k, expert size, shared
-experts, MoE layers, router bias), `sliding_window` (window, layers), `short_conv` (layers,
-kernel), `mtp` (modules). `attention.type = "mla"` requires its own fields (q_lora, kv_lora,
-d_nope, d_rope, d_v) instead of `kv_heads` and `head_dim`. Values that contradict each other
-(top-k > experts, kv_heads > heads, more window layers than layers) are errors, not clamped.
+names it. A feature the model does not have is an absent section. The format is in
+`docs/model-file.md`.
 
 **Hugging Face input.** The importer maps a `config.json` to a model file with the web
 calculator's family knowledge. Teams sometimes publish incomplete or wrong configs, so
@@ -154,7 +132,7 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
   parser, Unicode operators, `min max ceil floor`, unknown symbol is an error; never Python `eval`.
   Also `substitute` (numbers into the formula) and number formatting. Done when its tests cover
   precedence, Unicode operators, functions and errors.
-- [ ] **T2. Model file schema and validation.** Fix the field names (Phase 0) and write the schema:
+- [x] **T2. Model file schema and validation.** Fix the field names (Phase 0) and write the schema:
   required fields, optional sections, allowed values. Loading rejects a missing field, an unknown
   key, a wrong type or range, and contradicting values, each error naming the field. Bounded work
   for any value (no loop over `layers`). Document the schema in `docs/model-file.md`.

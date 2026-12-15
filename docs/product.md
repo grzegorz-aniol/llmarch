@@ -39,8 +39,8 @@ blocks, or designing a new architecture and asking how long and how much it woul
   a tokens-per-parameter ratio, then time and cost from the available compute.
 - **Output.** A readable table, JSON for scripts, and the formula behind every number on request.
 
-**Decision:** no defaults in the model file. Every required field is given; a missing one is an
-error that names it, and a feature the model lacks is an absent section.
+The model file has no defaults: every required field is given and a missing feature is an absent
+section ([model file](model-file.md#rules) owns the rule).
 
 **Decision:** the input source is always named explicitly by its option; nothing is guessed from
 a file's content.

@@ -15,6 +15,7 @@ for every change, then only the subject you touch; you do not need every sibling
 | What the project is, who it is for, scope and non-goals | [Product](product.md) |
 | Components, data flow, where code lives | [Architecture](architecture.md) |
 | Coding rules that apply to every change | [Conventions](conventions.md) |
+| Model file format: fields, sections, validation | [Model file](model-file.md) |
 | Setup, commands, agent configuration, contribution workflow | [Development](development.md) |
 | Test layers, how to run and write tests | [Testing](testing.md) |
 | Dated research, spikes and evaluations | [Research](research/README.md) |

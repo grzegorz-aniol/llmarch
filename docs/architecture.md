@@ -45,4 +45,6 @@ beyond float precision and `ceil`/`floor` cannot be off by one from rounding.
 Sketch the pattern for repeated structures instead of listing every file. -->
 
 - `src/llm_arch_cli/expr.py` - formula evaluator, substitution and number formatting.
+- `src/llm_arch_cli/model.py` - model file schema (dataclasses), loading and validation;
+  the format is in [model file](model-file.md).
 - `src/llm_arch_cli/data/hardware/` - shipped hardware profiles (JSON).
