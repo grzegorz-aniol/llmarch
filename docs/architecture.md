@@ -67,7 +67,9 @@ Sketch the pattern for repeated structures instead of listing every file. -->
   the format is in [model file](model-file.md).
 - `src/llm_arch_cli/hardware.py` - hardware profiles; see [hardware profile](hardware-profile.md).
 - `src/llm_arch_cli/training.py` - the Training section; see [training estimate](training.md).
-- `src/llm_arch_cli/memory.py` - the memory sections; see [memory estimate](memory.md).
+- `src/llm_arch_cli/memory.py` - the Inference memory section; see [memory estimate](memory.md).
+- `src/llm_arch_cli/training_memory.py` - the Training memory section; same document.
+- `src/llm_arch_cli/training_memory_options.py` - its choices and the bytes each implies.
 - `src/llm_arch_cli/options.py` - checks of numeric options shared by those sections.
 - `src/llm_arch_cli/rows.py` - `Row`, `Fact` and the `Rows` builder that evaluates formulas.
 - `src/llm_arch_cli/params.py` - architecture facts and parameter rows of a model.

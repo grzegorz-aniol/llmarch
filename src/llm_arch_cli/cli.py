@@ -25,6 +25,12 @@ from llm_arch_cli.presets import load_preset, preset_names
 from llm_arch_cli.rows import Rows
 from llm_arch_cli.sources import HF_OPTIONS, Loaded, load_source
 from llm_arch_cli.training import TrainingOptions, training_rows, training_symbols
+from llm_arch_cli.training_memory import training_memory_rows
+from llm_arch_cli.training_memory_options import (
+    TrainingMemoryOptions,
+    resolve_choices,
+    training_memory_symbols,
+)
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 
@@ -65,7 +71,11 @@ def attempt[**P, T](call: Callable[P, T], *args: P.args, **kwargs: P.kwargs) -> 
 
 
 def _sections(
-    model: Model, machine: Hardware | None, training: TrainingOptions, inference: InferenceOptions
+    model: Model,
+    machine: Hardware | None,
+    training: TrainingOptions,
+    inference: InferenceOptions,
+    train_memory: TrainingMemoryOptions,
 ) -> list[Section]:
     """The result: the model, then each estimate its options ask for.
 
@@ -75,6 +85,10 @@ def _sections(
     context = model.max_position_embeddings
     training_given = attempt(training_symbols, training, context, machine)
     inference_given = any_given(inference) and attempt(inference_symbols, inference, context)
+    choices = attempt(resolve_choices, train_memory) if any_given(train_memory) else None
+    memory_given = choices and attempt(
+        training_memory_symbols, train_memory, choices, training.seq_len is not None
+    )
     rows = model_rows(model)
     sections: list[Section] = [("Model", rows.properties), ("Parameters", rows.parameters)]
     if machine is not None:
@@ -86,6 +100,10 @@ def _sections(
     if inference_given:
         rows.symbols.update(inference_given)
         sections.append(("Inference memory", inference_rows(Rows(rows.symbols), model)))
+    if memory_given:
+        rows.symbols.update(memory_given)
+        memory = training_memory_rows(Rows(rows.symbols), model, choices)
+        sections.append(("Training memory, one GPU", memory))
     return sections
 
 
@@ -168,6 +186,49 @@ def main(
         float | None,
         typer.Option("--kv-bits", help="Bits per cached key or value (default 16)."),
     ] = None,
+    method: Annotated[
+        str | None,
+        typer.Option("--method", help="Training memory: full, lora or qlora (default full)."),
+    ] = None,
+    precision: Annotated[
+        str | None,
+        typer.Option("--precision", help="fp32, amp, bf16_master or bf16_pure (default amp)."),
+    ] = None,
+    optimizer: Annotated[
+        str | None,
+        typer.Option("--optimizer", help="adamw, adamw8, lion, sgdm or sgd (default adamw)."),
+    ] = None,
+    micro_batch: Annotated[
+        int | None, typer.Option("--micro-batch", help="Sequences per step on one GPU (default 1).")
+    ] = None,
+    checkpointing: Annotated[
+        bool | None,
+        typer.Option(
+            "--checkpointing/--no-checkpointing", help="Gradient checkpointing (default off)."
+        ),
+    ] = None,
+    attention: Annotated[
+        str | None, typer.Option("--attention", help="flash or eager (default flash).")
+    ] = None,
+    loss: Annotated[
+        str | None, typer.Option("--loss", help="standard or fused (default standard).")
+    ] = None,
+    lora_rank: Annotated[
+        int | None, typer.Option("--lora-rank", help="LoRA rank (default 16).")
+    ] = None,
+    lora_targets: Annotated[
+        str | None,
+        typer.Option("--lora-targets", help="all, attention or mlp matrices (default all)."),
+    ] = None,
+    double_quant: Annotated[
+        bool | None,
+        typer.Option(
+            "--double-quant/--no-double-quant", help="QLoRA double quantization (default on)."
+        ),
+    ] = None,
+    overhead: Annotated[
+        int | None, typer.Option("--overhead", help="Framework overhead, percent (default 10).")
+    ] = None,
     as_json: Annotated[
         bool, typer.Option("--json", help="Raw values with formulas, as JSON.")
     ] = False,
@@ -200,7 +261,11 @@ def main(
     machine = attempt(resolve_hardware, hardware, overrides)
     training = TrainingOptions(tokens, tokens_per_param, flops, days, budget, seq_len)
     inference = InferenceOptions(context, batch, weight_bits, kv_bits)
-    sections = _sections(loaded.model, machine, training, inference)
+    train_memory = TrainingMemoryOptions(
+        method, precision, optimizer, micro_batch, checkpointing, attention, loss, lora_rank,
+        lora_targets, double_quant, overhead,
+    )  # fmt: skip
+    sections = _sections(loaded.model, machine, training, inference, train_memory)
     name, found = loaded.model.name, notes(loaded)
     if as_json:
         typer.echo(render_json(name, sections, found), nl=False)

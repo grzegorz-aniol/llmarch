@@ -6,8 +6,11 @@ related: ["README.md", "cli.md", "training.md", "architecture.md"]
 
 [Documentation index](README.md)
 
-Owner of: the memory sections and every assumption in them. Code: `src/llm_arch_cli/memory.py`.
-Ported from the web calculator's `inference` in `js/engine.js`.
+Owner of: the memory sections and every assumption in them. Code: `src/llm_arch_cli/memory.py`
+(inference), `src/llm_arch_cli/training_memory.py` (training rows) and
+`src/llm_arch_cli/training_memory_options.py` (training choices). Ported from the web
+calculator's `inference` and `training` in `js/engine.js`; `tests/test_training_memory.py` pins
+five scenarios to the web engine's results.
 
 ## Inference memory
 
@@ -36,3 +39,48 @@ row's note says so.
 them only for speculative decoding.
 
 Sizes display in bytes with a binary figure from 1 KiB on (`147 456 B  ≈ 144 KiB`).
+
+## Training memory, one GPU
+
+Appears when any of its options is given, and needs `--seq-len` (which also brings the Training
+section; the two share the row `s`). Every choice is an option; a default is named in the row's
+rule or note (`--optimizer, default`).
+
+| Option | Choices (default first) | What it sets |
+| --- | --- | --- |
+| `--method` | `full`, `lora`, `qlora` | what is trained and how the base is stored |
+| `--precision` | `amp`, `fp32`, `bf16_master`, `bf16_pure` | bytes per weight `b_w`, gradient `b_g`, master copy `b_m`, activation `b_a`, state `b_st`; full training only |
+| `--optimizer` | `adamw`, `adamw8`, `lion`, `sgdm`, `sgd` | states per parameter `n_st`, and `b_st` for 8-bit AdamW |
+| `--micro-batch` | 1 | sequences per step `b` |
+| `--checkpointing` / `--no-checkpointing` | off | keep every layer's activations, or each layer's input and one layer's |
+| `--attention` | `flash`, `eager` | FlashAttention keeps a log-sum-exp per head; eager keeps the `s × s` softmax |
+| `--loss` | `standard`, `fused` | whether the full logits are materialized |
+| `--lora-rank` | 16 | LoRA rank `r` (LoRA and QLoRA only) |
+| `--lora-targets` | `all`, `attention`, `mlp` | which matrices get adapters (LoRA and QLoRA only) |
+| `--double-quant` / `--no-double-quant` | on | NF4 block constants: 0.127 or 0.5 bits per weight (QLoRA only) |
+| `--overhead` | 10 | framework overhead, percent of the subtotal |
+
+**Decision:** an option the chosen method does not use is an error naming it, never ignored
+(`--lora-rank` without LoRA, `--double-quant` without QLoRA, `--precision` with LoRA).
+
+| Row | Formula (full training) |
+| --- | --- |
+| Weights `M_w` | `P_total · b_w` |
+| FP32 master weights `M_master` | `P_total · b_m`, only when `b_m > 0` |
+| Gradients `M_g` | `P_total · b_g` |
+| Optimizer states `M_opt` | `P_total · n_st · b_st` |
+| Activations `A_layers` | `L_att · A_attn + L_conv · A_conv + L_dense · A_mlp + L_moe · A_moe`; with checkpointing `L · b_a · s · b · d` plus the largest mixer and MLP layer |
+| Logits and loss `A_logits` | `s · b · V · (2 + 4 + 4)` (BF16), `s · b · V · (4 + 4)` (FP32), `0` fused |
+| Framework overhead `M_ovh` | `M_sum · ovh / 100` |
+| Training memory `M_train` | `M_sum + M_ovh`, no sharding and no offloading |
+
+LoRA replaces the weights, gradients and states with a frozen BF16 base (`P_total · 2`) and
+FP32 adapters (`P_train · (4 + 4 + n_st · b_st)`), where each adapted matrix `d_in × d_out` adds
+`r · (d_in + d_out)` trainable parameters. QLoRA stores the linear weights inside the blocks
+(`P_lin`) in NF4, `4 + q_c` bits, and the rest in BF16. MTP modules are not loaded (Hugging Face
+Transformers skips them).
+
+Activations per layer follow Korthikanti et al. 2022 without dropout, adapted: attention keeps the
+norm input and output, Q, K, V and its output (MLA: the latents and every head's Q, K, V);
+gated MLPs keep gate, up, activation and product; MoE copies each token to `k` experts and keeps
+FP32 router probabilities; short convolutions keep `8 · d` values per token.

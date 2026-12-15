@@ -225,3 +225,16 @@ def test_inference_options_without_context_are_one_error_line():
     result = run("--preset", "qwen3-8b", "--batch", "8")
     assert result.exit_code == 1
     assert result.stderr.startswith("llm-arch: the inference estimate needs --context")
+
+
+def test_training_memory_section_with_its_options():
+    result = run("--preset", "qwen3-8b", "--seq-len", "4096", "--method", "full")
+    assert result.exit_code == 0, result.output
+    assert "\nTraining memory, one GPU\n" in result.stdout
+    assert "175 605 309 440 B" in result.stdout
+
+
+def test_training_memory_without_seq_len_is_one_error_line():
+    result = run("--preset", "qwen3-8b", "--checkpointing")
+    assert result.exit_code == 1
+    assert result.stderr == "llm-arch: the training memory estimate needs --seq-len\n"
