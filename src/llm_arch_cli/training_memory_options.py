@@ -70,6 +70,14 @@ LOSSES = {
     "fused": "fused / chunked cross-entropy never materializes the full logits",
 }
 LORA_TARGETS = ("all", "attention", "mlp")
+# What each sharding splits across the devices, and the memory rows it divides by n_dev.
+SHARDING = {
+    "zero3": ("weights, gradients and optimizer states split (ZeRO-3, FSDP full shard)",
+              ("M_w", "M_master", "M_g", "M_opt", "M_adapter")),
+    "zero2": ("gradients and optimizer states split (ZeRO-2)", ("M_master", "M_g", "M_opt")),
+    "zero1": ("optimizer states split (ZeRO-1)", ("M_master", "M_opt")),
+    "none": ("every device holds everything (plain data parallel)", ()),
+}  # fmt: skip
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,6 +93,7 @@ class TrainingMemoryOptions:
     lora_targets: str | None = None
     double_quant: bool | None = None
     overhead: int | None = None
+    sharding: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -99,6 +108,7 @@ class Choices:
     loss: str
     lora_targets: str
     double_quant: bool
+    sharding: str
     given: frozenset[str]
 
     @property
@@ -143,20 +153,23 @@ def resolve_choices(options: TrainingMemoryOptions) -> Choices:
         loss=_choice("--loss", options.loss, LOSSES, "standard"),
         lora_targets=_choice("--lora-targets", options.lora_targets, LORA_TARGETS, "all"),
         double_quant=options.double_quant is not False,
+        sharding=_choice("--sharding", options.sharding, SHARDING, "zero3"),
         given=given,
     )
 
 
 def training_memory_symbols(
-    options: TrainingMemoryOptions, choices: Choices, seq_len_given: bool
+    options: TrainingMemoryOptions, choices: Choices, seq_len_given: bool, hardware_given: bool
 ) -> dict[str, Number]:
     """The bytes and counts each choice implies, under the symbols the formulas use.
 
     Raises:
-        OptionError: Without --seq-len, or for a number out of range.
+        OptionError: Without --seq-len, --sharding without hardware, or a number out of range.
     """
     if not seq_len_given:
         raise OptionError("the training memory estimate needs --seq-len")
+    if options.sharding is not None and not hardware_given:
+        raise OptionError("--sharding needs hardware: give --hardware or the device options")
     precision = PRECISIONS[choices.precision]
     optimizer = OPTIMIZERS[choices.optimizer]
     full = choices.full

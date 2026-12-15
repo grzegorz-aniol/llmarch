@@ -2,11 +2,12 @@ import re
 
 import pytest
 
+from llm_arch_cli.hardware import Hardware, hardware_symbols
 from llm_arch_cli.options import OptionError
 from llm_arch_cli.params import model_rows
 from llm_arch_cli.presets import load_preset
 from llm_arch_cli.rows import Rows
-from llm_arch_cli.training_memory import training_memory_rows
+from llm_arch_cli.training_memory import per_device_rows, training_memory_rows
 from llm_arch_cli.training_memory_options import (
     TrainingMemoryOptions,
     resolve_choices,
@@ -19,7 +20,7 @@ def memory(preset, seq_len, **options):
     symbols = model_rows(model).symbols | {"s": seq_len}
     opts = TrainingMemoryOptions(**options)
     choices = resolve_choices(opts)
-    symbols |= training_memory_symbols(opts, choices, seq_len_given=True)
+    symbols |= training_memory_symbols(opts, choices, seq_len_given=True, hardware_given=False)
     return {r.id: r for r in training_memory_rows(Rows(symbols), model, choices)}
 
 
@@ -105,4 +106,67 @@ def test_rejects_unknown_or_unused_choices(options, message):
 def test_rejects_missing_or_out_of_range_numbers(options, seq_len_given, message):
     opts = TrainingMemoryOptions(**options)
     with pytest.raises(OptionError, match=re.escape(message)):
-        training_memory_symbols(opts, resolve_choices(opts), seq_len_given)
+        training_memory_symbols(opts, resolve_choices(opts), seq_len_given, hardware_given=False)
+
+
+H100 = Hardware("H100", devices=8, tflops_per_device=989.5, mfu=0.4, memory_gb_per_device=80)
+
+
+def per_device(preset, hardware=H100, **options):
+    model = load_preset(preset)
+    symbols = model_rows(model).symbols | {"s": 4096} | hardware_symbols(hardware)
+    opts = TrainingMemoryOptions(**options)
+    choices = resolve_choices(opts)
+    symbols |= training_memory_symbols(opts, choices, seq_len_given=True, hardware_given=True)
+    training_memory_rows(Rows(symbols), model, choices)
+    return {r.id: r for r in per_device_rows(Rows(symbols), choices)}, symbols
+
+
+@pytest.mark.parametrize(
+    ("sharding", "formula"),
+    [
+        ("zero3", "(M_w + M_g + M_opt) / n_dev"),
+        ("zero2", "M_w + (M_g + M_opt) / n_dev"),
+        ("zero1", "M_w + M_g + M_opt / n_dev"),
+        ("none", "M_w + M_g + M_opt"),
+    ],
+)
+def test_sharding_splits_the_model_states_across_devices(sharding, formula):
+    rows, _ = per_device("qwen3-8b", sharding=sharding)
+    assert rows["M_states_dev"].formula == formula
+    assert rows["M_act_dev"].formula == "A_layers + A_logits"
+
+
+def test_default_sharding_is_zero3_and_fits_eight_h100s():
+    rows, symbols = per_device("qwen3-8b")
+    assert rows["sharding"].rule == "--sharding, default"
+    states = symbols["M_w"] + symbols["M_g"] + symbols["M_opt"]
+    assert rows["M_states_dev"].value == states / 8
+    assert rows["fit"].value == pytest.approx(rows["M_dev"].value / 80e9 * 100)
+    assert rows["fits"].text == "yes"
+
+
+def test_one_device_does_not_fit_and_says_so():
+    one = Hardware("H100", devices=1, tflops_per_device=989.5, mfu=0.4, memory_gb_per_device=80)
+    rows, _ = per_device("qwen3-8b", hardware=one)
+    assert rows["fit"].value > 100 and rows["fits"].text.startswith("no")
+
+
+def test_without_device_memory_there_is_no_fit_check():
+    bare = Hardware("x", devices=2, tflops_per_device=100, mfu=0.4)
+    rows, _ = per_device("qwen3-8b", hardware=bare)
+    assert "fit" not in rows and "M_dev" in rows
+
+
+def test_lora_adapters_are_split_only_with_zero3():
+    rows, _ = per_device("qwen3-8b", method="lora", sharding="zero1")
+    assert rows["M_states_dev"].formula == "M_w + M_adapter"
+    assert "only with zero3" in rows["M_states_dev"].note
+
+
+def test_sharding_needs_hardware():
+    opts = TrainingMemoryOptions(sharding="zero2")
+    with pytest.raises(OptionError, match="--sharding needs hardware"):
+        training_memory_symbols(
+            opts, resolve_choices(opts), seq_len_given=True, hardware_given=False
+        )

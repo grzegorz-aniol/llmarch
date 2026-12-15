@@ -132,3 +132,12 @@ def test_shipped_profiles_are_valid_and_sourced():
         assert hw.devices == 1
         assert hw.source is not None and hw.source.startswith(VENDORS), name
         assert hw.note and "mfu" in hw.note
+
+
+def test_device_memory_is_a_row_in_vendor_gigabytes():
+    from llm_arch_cli.hardware import hardware_rows, hardware_symbols
+    from llm_arch_cli.rows import Rows
+
+    hw = resolve_hardware("h100-sxm", NONE)
+    rows = {r.id: r for r in hardware_rows(hw, Rows(hardware_symbols(hw)))}
+    assert rows["mem_dev"].value == 80 * 10**9 and rows["mem_dev"].note == "vendor GB: 10^9 bytes"

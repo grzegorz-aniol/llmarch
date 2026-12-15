@@ -214,7 +214,7 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
 - [x] **T20. Training memory on one GPU.** Port the training-memory formulas: precision modes,
   optimizers, full / LoRA / QLoRA, activations after Korthikanti et al. 2022, checkpointing,
   FlashAttention, overhead; every choice a CLI option.
-- [ ] **T21. Memory per GPU in a training run.** Optional: weights, gradients and optimizer states
+- [x] **T21. Memory per GPU in a training run.** Optional: weights, gradients and optimizer states
   split across the profile's devices (ZeRO-3 / FSDP), activations per device; a warning when the
   run does not fit in `memory_gb_per_device`.
 

@@ -238,3 +238,28 @@ def test_training_memory_without_seq_len_is_one_error_line():
     result = run("--preset", "qwen3-8b", "--checkpointing")
     assert result.exit_code == 1
     assert result.stderr == "llm-arch: the training memory estimate needs --seq-len\n"
+
+
+def test_a_run_that_does_not_fit_is_a_warning():
+    result = run(
+        "--preset", "qwen3-8b", "--seq-len", "4096", "--method", "full", "--hardware", "h100-sxm"
+    )
+    assert result.exit_code == 0, result.output
+    assert "\nTraining memory per device\n" in result.stdout
+    assert (
+        "warning: the training run needs 219.5 % of each device's memory: it does not fit"
+        in result.stdout
+    )
+    fits = run(
+        "--preset",
+        "qwen3-8b",
+        "--seq-len",
+        "4096",
+        "--method",
+        "full",
+        "--hardware",
+        "h100-sxm",
+        "--devices",
+        "8",
+    )
+    assert "does not fit" not in fits.stdout

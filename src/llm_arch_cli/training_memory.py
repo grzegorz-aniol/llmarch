@@ -13,10 +13,12 @@ from llm_arch_cli.training_memory_options import (
     METHODS,
     OPTIMIZERS,
     PRECISIONS,
+    SHARDING,
     Choices,
 )
 
 MTP_NOT_LOADED = "MTP modules not loaded (HF Transformers skips them)"
+MODEL_STATES = ("M_w", "M_master", "M_g", "M_opt", "M_adapter")
 
 
 def _choice_facts(rows: Rows, c: Choices) -> None:
@@ -263,7 +265,7 @@ def training_memory_rows(rows: Rows, model: Model, choices: Choices) -> list[Row
     _choice_facts(rows, choices)
     _state_rows(rows, model, choices)
     _activation_rows(rows, model, choices)
-    parts = [p for p in ("M_w", "M_master", "M_g", "M_opt", "M_adapter") if p in rows.symbols]
+    parts = [p for p in MODEL_STATES if p in rows.symbols]
     rows.add("M_sum", "Subtotal", " + ".join([*parts, "A_layers", "A_logits"]), "bytes")
     rule = choices.rule("overhead", "--overhead")
     rows.add("ovh", "Framework overhead share", "ovh_set", "percent", rule)
@@ -276,4 +278,42 @@ def training_memory_rows(rows: Rows, model: Model, choices: Choices) -> list[Row
         "bytes",
         "no sharding (ZeRO / FSDP) and no offloading",
     )
+    return rows.items
+
+
+def per_device_rows(rows: Rows, choices: Choices) -> list[Row | Fact]:
+    """The Training memory per device section: the one-GPU memory, sharded across the devices."""
+    what, split = SHARDING[choices.sharding]
+    rows.fact("sharding", "Sharding", what, choices.rule("sharding", "--sharding"))
+    parts = [p for p in MODEL_STATES if p in rows.symbols]
+    whole = [p for p in parts if p not in split]
+    shared = [p for p in parts if p in split]
+    if shared:
+        split_sum = shared[0] if len(shared) == 1 else f"({' + '.join(shared)})"
+        whole.append(f"{split_sum} / n_dev")
+    note = "weights, gradients and optimizer states"
+    if "M_adapter" in parts:
+        note += "; adapters are split only with zero3"
+    rows.add("M_states_dev", "Model states per device", " + ".join(whole), "bytes", note)
+    rows.add(
+        "M_act_dev",
+        "Activations per device",
+        "A_layers + A_logits",
+        "bytes",
+        "each device runs its own micro-batch",
+    )
+    rows.add("M_dev_sum", "Subtotal per device", "M_states_dev + M_act_dev", "bytes")
+    rows.add("M_dev_ovh", "Framework overhead per device", "M_dev_sum · ovh / 100", "bytes")
+    rows.add(
+        "M_dev",
+        "Training memory per device",
+        "M_dev_sum + M_dev_ovh",
+        "bytes",
+        "no offloading, no tensor or pipeline parallelism",
+    )
+    if "mem_gb" in rows.symbols:
+        rows.add("fit", "Share of device memory", "M_dev / (mem_gb · 10^9) · 100", "percent")
+        fits = rows.symbols["fit"] <= 100
+        text = "yes" if fits else "no: more than the device holds"
+        rows.fact("fits", "Fits on a device", text, "Share of device memory ≤ 100 %")
     return rows.items

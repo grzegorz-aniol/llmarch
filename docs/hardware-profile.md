@@ -40,7 +40,7 @@ with the field named. The validator is shared (`src/llm_arch_cli/schema.py`).
 | `mfu` | `mfu` | required, number above 0 up to 1: the share of peak a real run achieves (model FLOPs utilisation) |
 | `device` | | optional, the device's name |
 | `price_per_hour` | `price` | optional, number ≥ 0: the price of all devices together per hour, in any currency |
-| `memory_gb_per_device` | | optional, number above 0 |
+| `memory_gb_per_device` | `mem_gb` | optional, number above 0: vendor GB (10^9 bytes), for the per-device fit check |
 | `source` | | optional, where `tflops_per_device` comes from (a datasheet URL), up to 500 characters |
 | `note` | | optional, up to 1000 characters |
 

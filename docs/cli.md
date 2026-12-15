@@ -19,7 +19,7 @@ llm-arch (--arch-model PATH | --hf-config PATH | --hf-repo ORG/NAME | --preset N
          [--context T [--batch B] [--weight-bits W] [--kv-bits K]]
          [--method M] [--precision P] [--optimizer O] [--micro-batch B] [--checkpointing]
          [--attention A] [--loss L] [--lora-rank R] [--lora-targets T] [--double-quant]
-         [--overhead PERCENT]
+         [--overhead PERCENT] [--sharding S]
          [--json | --explain]
 llm-arch convert (--hf-config PATH | --hf-repo ORG/NAME) [--set KEY=VALUE ...] [-o FILE]
 llm-arch presets
@@ -35,8 +35,8 @@ llm-arch hardware
 - **`hardware`** lists the hardware profiles found ([hardware profile](hardware-profile.md)).
   With hardware given, the main command adds a Hardware section; with hardware or a token option,
   a Training section ([training estimate](training.md)); with `--context`, an Inference memory
-  section; with a training-memory option and `--seq-len`, a Training memory section
-  ([memory estimate](memory.md)).
+  section; with a training-memory option and `--seq-len`, a Training memory section, and with
+  hardware too, a Training memory per device section ([memory estimate](memory.md)).
 
 ## Examples
 

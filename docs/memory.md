@@ -59,6 +59,7 @@ rule or note (`--optimizer, default`).
 | `--lora-targets` | `all`, `attention`, `mlp` | which matrices get adapters (LoRA and QLoRA only) |
 | `--double-quant` / `--no-double-quant` | on | NF4 block constants: 0.127 or 0.5 bits per weight (QLoRA only) |
 | `--overhead` | 10 | framework overhead, percent of the subtotal |
+| `--sharding` | `zero3`, `zero2`, `zero1`, `none` | how the model states split across devices (needs hardware) |
 
 **Decision:** an option the chosen method does not use is an error naming it, never ignored
 (`--lora-rank` without LoRA, `--double-quant` without QLoRA, `--precision` with LoRA).
@@ -84,3 +85,20 @@ Activations per layer follow Korthikanti et al. 2022 without dropout, adapted: a
 norm input and output, Q, K, V and its output (MLA: the latents and every head's Q, K, V);
 gated MLPs keep gate, up, activation and product; MoE copies each token to `k` experts and keeps
 FP32 router probabilities; short convolutions keep `8 · d` values per token.
+
+## Training memory per device
+
+Appears with the Training memory section and hardware. Each device runs its own micro-batch,
+so activations are per device; `--sharding` says which model states are divided by `n_dev`:
+
+| Sharding | Split across devices |
+| --- | --- |
+| `zero3` (default) | weights, master copy, gradients, optimizer states, adapters (ZeRO-3, FSDP full shard) |
+| `zero2` | master copy, gradients, optimizer states |
+| `zero1` | master copy, optimizer states |
+| `none` | nothing: plain data parallel |
+
+`M_dev = (M_states_dev + A_layers + A_logits) · (1 + ovh / 100)`, with no offloading and no
+tensor or pipeline parallelism. With `memory_gb_per_device` in the profile, the row "Share of
+device memory" is `M_dev / (mem_gb · 10^9) · 100` (vendor GB are 10^9 bytes), a fact says
+whether it fits, and a share above 100 % adds a warning under Notes.

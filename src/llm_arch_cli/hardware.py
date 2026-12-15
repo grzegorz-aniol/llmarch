@@ -150,6 +150,8 @@ def hardware_symbols(hw: Hardware) -> dict[str, float]:
     symbols: dict[str, float] = {"n_dev": hw.devices, "F_dev": hw.tflops_per_device, "mfu": hw.mfu}
     if hw.price_per_hour is not None:
         symbols["price"] = hw.price_per_hour
+    if hw.memory_gb_per_device is not None:
+        symbols["mem_gb"] = hw.memory_gb_per_device
     return symbols
 
 
@@ -161,6 +163,8 @@ def hardware_rows(hw: Hardware, rows: Rows) -> list[Row | Fact]:
     rows.add("devices", "Devices", "n_dev", "count")
     rows.add("tflops", "Peak dense BF16 per device", "F_dev", "tflops", hw.source)
     rows.add("mfu_p", "Model FLOPs utilisation (MFU)", "mfu · 100", "percent", "assumed")
+    if hw.memory_gb_per_device is not None:
+        rows.add("mem_dev", "Memory per device", "mem_gb · 10^9", "bytes", "vendor GB: 10^9 bytes")
     if hw.price_per_hour is not None:
         rows.add("price_p", "Price, all devices", "price", "per_hour")
     if hw.note:

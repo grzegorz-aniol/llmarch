@@ -8,6 +8,7 @@ from typing import Annotated, NoReturn
 
 import typer
 
+from llm_arch_cli.expr import format_number
 from llm_arch_cli.hardware import (
     Hardware,
     hardware_rows,
@@ -22,10 +23,10 @@ from llm_arch_cli.options import any_given
 from llm_arch_cli.output import Section, render_json, render_text
 from llm_arch_cli.params import model_rows
 from llm_arch_cli.presets import load_preset, preset_names
-from llm_arch_cli.rows import Rows
+from llm_arch_cli.rows import Row, Rows
 from llm_arch_cli.sources import HF_OPTIONS, Loaded, load_source
 from llm_arch_cli.training import TrainingOptions, training_rows, training_symbols
-from llm_arch_cli.training_memory import training_memory_rows
+from llm_arch_cli.training_memory import per_device_rows, training_memory_rows
 from llm_arch_cli.training_memory_options import (
     TrainingMemoryOptions,
     resolve_choices,
@@ -87,7 +88,11 @@ def _sections(
     inference_given = any_given(inference) and attempt(inference_symbols, inference, context)
     choices = attempt(resolve_choices, train_memory) if any_given(train_memory) else None
     memory_given = choices and attempt(
-        training_memory_symbols, train_memory, choices, training.seq_len is not None
+        training_memory_symbols,
+        train_memory,
+        choices,
+        seq_len_given=training.seq_len is not None,
+        hardware_given=machine is not None,
     )
     rows = model_rows(model)
     sections: list[Section] = [("Model", rows.properties), ("Parameters", rows.parameters)]
@@ -104,7 +109,21 @@ def _sections(
         rows.symbols.update(memory_given)
         memory = training_memory_rows(Rows(rows.symbols), model, choices)
         sections.append(("Training memory, one GPU", memory))
+        if machine is not None:
+            per_device = per_device_rows(Rows(rows.symbols), choices)
+            sections.append(("Training memory per device", per_device))
     return sections
+
+
+def fit_warnings(sections: list[Section]) -> list[str]:
+    """A warning when the training run does not fit in a device's memory."""
+    for _, items in sections:
+        for item in items:
+            if isinstance(item, Row) and item.id == "fit" and item.value > 100:
+                share = format_number(round(item.value, 1))
+                need = f"the training run needs {share} % of each device's memory"
+                return [f"warning: {need}: it does not fit"]
+    return []
 
 
 def notes(loaded: Loaded) -> list[str]:
@@ -229,6 +248,12 @@ def main(
     overhead: Annotated[
         int | None, typer.Option("--overhead", help="Framework overhead, percent (default 10).")
     ] = None,
+    sharding: Annotated[
+        str | None,
+        typer.Option(
+            "--sharding", help="With hardware: zero3, zero2, zero1 or none (default zero3)."
+        ),
+    ] = None,
     as_json: Annotated[
         bool, typer.Option("--json", help="Raw values with formulas, as JSON.")
     ] = False,
@@ -263,10 +288,10 @@ def main(
     inference = InferenceOptions(context, batch, weight_bits, kv_bits)
     train_memory = TrainingMemoryOptions(
         method, precision, optimizer, micro_batch, checkpointing, attention, loss, lora_rank,
-        lora_targets, double_quant, overhead,
+        lora_targets, double_quant, overhead, sharding,
     )  # fmt: skip
     sections = _sections(loaded.model, machine, training, inference, train_memory)
-    name, found = loaded.model.name, notes(loaded)
+    name, found = loaded.model.name, notes(loaded) + fit_warnings(sections)
     if as_json:
         typer.echo(render_json(name, sections, found), nl=False)
     else:
