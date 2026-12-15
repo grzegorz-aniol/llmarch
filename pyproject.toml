@@ -3,6 +3,8 @@ name = "llmarch"
 version = "0.1.0"
 description = "CLI that estimates parameters, memory and training time and cost of decoder-only Transformer LLMs from a JSON architecture spec or a Hugging Face config"
 readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 authors = [
     { name = "Grzegorz Aniol", email = "22835413+grzegorz-aniol@users.noreply.github.com" }
 ]

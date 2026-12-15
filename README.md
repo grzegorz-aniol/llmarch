@@ -112,3 +112,7 @@ count with the Hub's.
 
 Start at [docs/README.md](docs/README.md): model file, Hugging Face import, command line,
 hardware profiles, formulas, training and memory estimates. The plan is in [TASKS.md](TASKS.md).
+
+## Licence
+
+Apache 2.0, see [LICENSE](LICENSE).

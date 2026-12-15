@@ -18,7 +18,8 @@ so every entry links to exactly one owner and every marker has exactly one entry
 - **Training time and cost are heuristics, assumptions printed**: real runs depend on what is not modelled; named assumptions let the reader adjust. ([product](product.md#scope))
 - **Formulas are the web calculator's, same strings**: two tools disagreeing on a count would make both suspect. ([product](product.md#scope))
 - **`typer` for the command line**: the owner's choice, for typed options and generated help. ([product](product.md#stack))
-- **Each task is one commit straight to `main` after a review pass**: local project, no remote to open pull requests on. ([development](development.md#workflow))
+- **Each task is one commit straight to `main` after a review pass**: one developer, so the review pass stands in for a pull request. ([development](development.md#workflow))
+- **No release on PyPI**: a command-line tool, not a library; installed from the repository. ([development](development.md#workflow))
 
 ## Model file and import
 

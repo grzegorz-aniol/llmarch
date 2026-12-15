@@ -123,8 +123,8 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
   `num_key_value_heads`, `intermediate_size`, ...), so nothing is named twice. Formulas keep the
   short symbols (`d`, `n_kv`). Recorded in `docs/model-file.md` by T2.
 - [x] CLI library: `typer`.
-- [ ] Licence: deferred, the project is local development for now.
-- [ ] Remote repository on GitHub (public or private), and whether to publish on PyPI.
+- [x] Licence: Apache 2.0.
+- [x] Remote repository on GitHub: `grzegorz-aniol/llmarch`, private; no PyPI release.
 
 ## Phase 1: engine and parameter count
 
@@ -224,10 +224,9 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
   has the real code map.
 - [x] **T23. README.** What it does, install (`uvx`, `uv tool install`), one example per command
   with real output.
-- [ ] **T24. Repository and release.** After Phase 0 decisions: licence file, GitHub repository,
-  CI running `uv run pytest` and `uv run ruff check`, optional PyPI release. Done: the CI workflow
-  (`.github/workflows/ci.yml`). Waiting for the owner: licence, the GitHub
-  repository and whether to publish on PyPI.
+- [x] **T24. Repository and release.** `LICENSE` (Apache 2.0), the GitHub repository and CI
+  running `uv run ruff format --check`, `uv run ruff check` and `uv run pytest`
+  (`.github/workflows/ci.yml`). No PyPI release ([development](docs/development.md#workflow)).
 
 ## Later, not planned yet
 
