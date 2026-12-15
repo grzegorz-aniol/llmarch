@@ -51,6 +51,10 @@ and options, the training scenario from options.
 **Decision:** training time and cost are rough heuristics for orders of magnitude, not a
 simulation of a training run. Every assumption is named next to the result.
 
+**Decision:** the formulas are the web calculator's (`js/engine.js`), ported with the same
+formula strings; this CLI is their reference implementation. Two tools that disagree on a count
+would make both suspect, so a change to a formula is a change to both.
+
 ## Non-goals
 
 - No drawings, diagrams or web interface: the web calculator owns them.
@@ -63,3 +67,6 @@ simulation of a training run. Every assumption is named next to the result.
 - Standard library for the engine and the Hub fetch: the calculation is arithmetic and needs no
   dependency.
 - `typer` for the command line.
+
+**Decision:** `typer` for the command line, the owner's choice: typed options, generated help and
+usage errors without hand-written argument parsing.

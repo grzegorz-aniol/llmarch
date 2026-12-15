@@ -29,7 +29,8 @@ uv run pytest tests/test_x.py -k name   # one test
 - **Web engine parity** - `tests/test_training_memory.py` pins five training-memory scenarios to
   the results of the web calculator's `js/engine.js`, computed once with Node.
 - **Documentation** - `tests/test_docs.py` runs `scripts/check_docs.py`, so broken
-  links and orphaned documents fail the suite.
+  links, orphaned documents and a decisions index out of step with the `**Decision:**`
+  markers fail the suite; `tests/test_check_docs.py` tests that last check.
 
 <!-- Add integration or end-to-end layers when they exist: what they cover, what
 they need running, how to start it. -->

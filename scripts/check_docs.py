@@ -6,6 +6,7 @@ size warnings never fail. Standard library only: `uv run python scripts/check_do
 
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 DOCS = (Path(__file__).resolve().parent.parent / "docs").resolve()
@@ -14,6 +15,8 @@ LINK = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 HEADING = re.compile(r"^#{1,6}\s+(.*?)\s*#*\s*$")
 EXTERNAL = re.compile(r"^[a-z][a-z0-9+.-]*:")
 HUB_MAX, LEAF_MAX = 80, 300
+DECISIONS = DOCS / "decisions.md"
+DECISION = re.compile(r"\*\*Decision:\*\*")
 
 
 def split_frontmatter(text: str) -> tuple[dict[str, str], str]:
@@ -88,6 +91,33 @@ def check_file(
     return linked, errors, warnings
 
 
+def check_decisions(parsed: dict[Path, tuple[dict[str, str], str]]) -> list[str]:
+    """The decisions index: one entry per `**Decision:**` marker, each linking to its owner."""
+    if DECISIONS not in parsed:
+        return []
+    entries: Counter[Path] = Counter()
+    errors = []
+    for line in strip_blocks(parsed[DECISIONS][1]).splitlines():
+        if not line.startswith("- "):
+            continue
+        targets = [t for t in LINK.findall(strip_code(line)) if not EXTERNAL.match(t)]
+        if len(targets) != 1:
+            errors.append(f"docs/decisions.md: an entry needs one link to its owner: {line[:60]}")
+            continue
+        entries[(DOCS / targets[0].partition("#")[0]).resolve()] += 1
+    markers = Counter(
+        {path: len(DECISION.findall(strip_code(body))) for path, (_, body) in parsed.items()}
+    )
+    for path in sorted(set(entries) | {p for p, n in markers.items() if n}):
+        if path != DECISIONS and entries[path] != markers[path]:
+            name = path.relative_to(DOCS.parent)
+            errors.append(
+                f"{name}: {markers[path]} Decision markers but {entries[path]} entries "
+                "in docs/decisions.md"
+            )
+    return errors
+
+
 def reachable_from(root: Path, edges: dict[Path, set[Path]]) -> set[Path]:
     seen, queue = {root}, [root]
     while queue:
@@ -116,6 +146,7 @@ def main() -> int:
         errors += file_errors
         warnings += file_warnings
 
+    errors += check_decisions(parsed)
     reachable = reachable_from(ROOT_INDEX, edges)
     for path in docs:
         in_catalog = path.name != "README.md" and path.parent in catalogs

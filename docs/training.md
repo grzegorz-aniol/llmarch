@@ -39,6 +39,10 @@ then with hardware the time. FLOPs come per token first so that a budget can be 
   Sliding-window layers attend at most `W` tokens back: their mean context doubled, `s_swa`,
   replaces `s`, and `L_att · s` becomes `L_full · s + L_swa · s_swa`.
 
+**Decision:** `c_param` uses `P_active` as printed, embeddings in and MTP modules out, not Kaplan's
+non-embedding count: one parameter figure across the output. The cost is an overestimate by the
+untied input embedding (7.6 % for Qwen3 8B, more for small models), named in the row's note.
+
 **Decision:** `--seq-len` is optional and never taken from the model. Without it the attention
 row is left out and `c_tok`'s note says so; the model's maximum context would overstate it
 (Qwen3 8B at its 40 960 tokens: 74 % of the parameter term, while most of its pre-training ran
@@ -61,7 +65,11 @@ whatever their source.
 | `--days T` (needs hardware) | `t_budget = days_set · 24`, `C_budget = t_budget · 3600 · F_eff · 10^12` |
 | `--budget M` (needs a price above 0) | `t_budget = budget_set / price`, then `C_budget` as for `--days` |
 
-A budget buys `D = floor(C_budget / c_tok)` whole tokens. Unless `D` came from a ratio, the row
+**Decision:** at most one option sets `D`, and a budget is one of them: FLOPs per token come
+first so a budget can be divided by them, and a budget buys `D = floor(C_budget / c_tok)` whole
+tokens. One source per run means the output always says where `D` came from.
+
+ Unless `D` came from a ratio, the row
 `D / P_active` shows the ratio it implies; MoE models also show `D / P_total`.
 
 **Decision:** the parameter count `N` in the ratio is `P_active`, the parameters used per token

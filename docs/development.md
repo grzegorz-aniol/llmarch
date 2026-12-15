@@ -55,6 +55,10 @@ One source of truth serves Claude Code, Codex, OpenCode and Pi.
 Tasks live in [TASKS.md](../TASKS.md) at the repository root: tick a task in the same change
 that completes it. Branching and release steps are added when the repository gets a remote.
 
+**Decision:** while the project is local, each task is one commit straight to `main`, after
+`uv run pytest`, `uv run ruff check` and a review pass of the whole change. There is no remote to
+open pull requests on, so the review pass stands in for one.
+
 **CI:** `.github/workflows/ci.yml` runs `uv run ruff format --check`, `uv run ruff check` and
 `uv run pytest` on Python from `.python-version`, for pushes to `main` and pull requests. It
 runs once the repository is on GitHub; locally the same three commands are the check.

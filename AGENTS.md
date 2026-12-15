@@ -20,7 +20,8 @@ assume undocumented patterns.
 - Keep every document reachable from `docs/README.md` and every link valid;
   `uv run python scripts/check_docs.py` checks it (also part of `uv run pytest`).
 - Give each rule one home, marked inline with `**Rule:**`, `**Decision:**` or
-  `**Sensitive:**`; elsewhere link to it instead of copying it.
+  `**Sensitive:**`; elsewhere link to it instead of copying it. Every `**Decision:**` also
+  gets one line with its reason in [docs/decisions.md](docs/decisions.md) (checked).
 - Split a document past about 300 lines of mixed topics; restructure as a side
   effect of the current task and fix inbound links in the same change.
 - Plans and tasks live in [TASKS.md](TASKS.md), not in `docs/`. Research goes to

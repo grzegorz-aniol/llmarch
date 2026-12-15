@@ -24,10 +24,8 @@ for every change, then only the subject you touch; you do not need every sibling
 | Memory estimate: inference and training memory and their assumptions | [Memory estimate](memory.md) |
 | Setup, commands, agent configuration, contribution workflow | [Development](development.md) |
 | Test layers, how to run and write tests | [Testing](testing.md) |
+| Decisions made so far, one line each with the reason | [Decisions](decisions.md) |
 | Dated research, spikes and evaluations | [Research](research/README.md) |
-
-<!-- Keep this table at about eight rows. When a subject grows into a folder, point
-its row at `<subject>/README.md`. Delete this comment once the project is real. -->
 
 ## Maintaining this knowledge base
 
@@ -60,8 +58,9 @@ authoritative.
 - **Rule: one owner per rule.** Each rule, contract or decision lives in exactly one
   document, next to the thing it constrains, marked inline with `**Rule:**`,
   `**Decision:**` or `**Sensitive:**`. Other documents link to the owner instead of
-  copying it. Aggregated views come from `grep -rn '\*\*Rule:\*\*' docs/`; never
-  maintain a separate catalog of rules or decisions.
+  copying it. Aggregated views of rules come from `grep -rn '\*\*Rule:\*\*' docs/`; never
+  maintain a separate catalog of them. Decisions have one checked index, [decisions](decisions.md):
+  one line per marker with its reason and owner, updated in the same change as the marker.
 - **Rule: same-change maintenance.** Update affected documents and hubs in the same
   change as the behavior, pattern or decision. Put new knowledge into its existing
   owner with the reason and, when it helps, a good-versus-bad example.

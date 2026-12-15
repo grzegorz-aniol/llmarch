@@ -98,6 +98,9 @@ so activations are per device; `--sharding` says which model states are divided 
 | `zero1` | master copy, optimizer states |
 | `none` | nothing: plain data parallel |
 
+**Decision:** `--sharding` defaults to `zero3`, the default of PyTorch FSDP (`FULL_SHARD`) and the
+usual way to fine-tune on several GPUs; `none` gives plain data parallel.
+
 `M_dev = (M_states_dev + A_layers + A_logits) · (1 + ovh / 100)`, with no offloading and no
 tensor or pipeline parallelism. With `memory_gb_per_device` in the profile, the row "Share of
 device memory" is `M_dev / (mem_gb · 10^9) · 100` (vendor GB are 10^9 bytes), a fact says

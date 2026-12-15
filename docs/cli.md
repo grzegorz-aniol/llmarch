@@ -69,10 +69,15 @@ Code: `src/llm_arch_cli/output.py`.
 **Rule:** the output never computes a number of its own: every value shown is a row's value,
 which is its formula evaluated ([architecture](architecture.md#formula-evaluator)).
 
-**Rule:** the model comes from exactly one source option, named explicitly; none or two is an
-error listing the options. `--set` works only with `--hf-config` and `--hf-repo`
+**Rule:** the model comes from exactly one source option ([product](product.md#scope)); none or
+two is an error listing the options. `--set` works only with `--hf-config` and `--hf-repo`
 ([Hugging Face import](hf-import.md#fixing-a-config-with---set)); model options go without a
 command name.
+
+**Decision:** options may have defaults, the model file may not. Every default an estimate uses
+is printed where it acts: a row or fact whose note or rule says `default` (one sequence, BF16,
+`--optimizer, default`). Options describe a scenario typed in a hurry; a printed default cannot be
+mistaken for an input, while a default inside a model file would silently change a count.
 
 **Rule:** an error in the input is one line on stderr, `llm-arch: <reason>`, and exit code 1.
 A `--set` that filled a gap is listed as is; one that replaced a config value and every import

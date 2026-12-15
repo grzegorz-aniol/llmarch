@@ -37,7 +37,8 @@ Python `eval`.
 
 **Decision:** arithmetic is exact. The parser computes in `fractions.Fraction` and returns an
 `int` for a whole result and a `float` otherwise, so parameter counts and FLOPs stay exact
-beyond float precision and `ceil`/`floor` cannot be off by one from rounding.
+beyond float precision and `ceil`/`floor` cannot be off by one from rounding. For the same
+reason `^` takes only whole exponents; `sqrt` is exact for squares and a float otherwise.
 
 ### Rows
 
@@ -50,6 +51,10 @@ statement in words with the fields it follows from.
 **Rule:** a component the model does not have gets no row and no symbol, so a total's formula
 lists only the terms that exist and `--explain` never shows a row of zeros for a missing feature.
 A row id never reuses an existing symbol (`Rows.add` refuses it).
+
+**Decision:** an option's value enters under its own symbol (`D_set`, `T_set`, `b_set`) and a row
+names it (`D = D_set`). `Rows.add` refuses to overwrite a symbol, and the row keeps the same id
+in `--json` whether its value came from an option, a default or a formula.
 
 **Sensitive:** sections run in order on the shared symbols. Parameters use `L_att` and `L_dense`
 defined by the properties section, so `model_rows` builds the properties first.
