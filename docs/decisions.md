@@ -36,7 +36,7 @@ so every entry links to exactly one owner and every marker has exactly one entry
 ## Hardware
 
 - **A user profile shadows a shipped one of the same name**: correct or tune a shipped profile without editing the package. ([hardware profile](hardware-profile.md#finding-a-profile))
-- **`mfu` is 0.4 in every shipped profile**: measured on the RX 7900 XTX and implied by published large runs. ([hardware profile](hardware-profile.md#shipped-profiles))
+- **`mfu` is 0.4 in every shipped profile**: published large runs imply 0.38-0.43; a measured value goes in a user profile. ([hardware profile](hardware-profile.md#shipped-profiles))
 
 ## Training estimate
 

@@ -15,27 +15,19 @@ NONE = {"devices": None, "tflops_per_device": None, "mfu": None, "price_per_hour
 H100 = {"name": "8x H100", "devices": 8, "tflops_per_device": 989, "mfu": 0.4}
 
 
-@pytest.fixture(autouse=True)
-def user_dir(tmp_path, monkeypatch):
-    folder = tmp_path / "hardware"
-    folder.mkdir()
-    monkeypatch.setenv("LLMARCH_HARDWARE_DIR", str(folder))
-    return folder
-
-
 def test_no_profile_and_no_options_is_no_hardware():
     assert resolve_hardware(None, NONE) is None
 
 
 def test_a_shipped_profile_by_name():
-    hw = resolve_hardware("rx7900", NONE)
-    assert hw is not None and hw.devices == 1 and hw.tflops_per_device == 123 and hw.mfu == 0.4
+    hw = resolve_hardware("rtx4090", NONE)
+    assert hw is not None and hw.devices == 1 and hw.tflops_per_device == 165.2 and hw.mfu == 0.4
     assert hw.price_per_hour is None
 
 
 def test_options_override_single_values():
-    hw = resolve_hardware("rx7900", NONE | {"devices": 4, "mfu": 0.3})
-    assert hw is not None and (hw.devices, hw.mfu, hw.tflops_per_device) == (4, 0.3, 123)
+    hw = resolve_hardware("rtx4090", NONE | {"devices": 4, "mfu": 0.3})
+    assert hw is not None and (hw.devices, hw.mfu, hw.tflops_per_device) == (4, 0.3, 165.2)
 
 
 def test_options_alone_need_the_three_required_values():
@@ -53,11 +45,11 @@ def test_a_profile_by_path(tmp_path):
 
 
 def test_a_user_profile_shadows_a_shipped_one(user_dir):
-    (user_dir / "rx7900.json").write_text(json.dumps(H100 | {"name": "my card"}))
-    hw = resolve_hardware("rx7900", NONE)
+    (user_dir / "rtx4090.json").write_text(json.dumps(H100 | {"name": "my card"}))
+    hw = resolve_hardware("rtx4090", NONE)
     assert hw is not None and hw.name == "my card"
     listed = {p.name: p for p in list_profiles()}
-    assert listed["rx7900"].folder == "user"
+    assert listed["rtx4090"].folder == "user"
 
 
 def test_list_profiles_reports_an_invalid_one(user_dir):
@@ -68,7 +60,7 @@ def test_list_profiles_reports_an_invalid_one(user_dir):
         listed["broken"].hardware is None
         and listed["broken"].problem == "mfu = 2: must be at most 1"
     )
-    assert listed["rx7900"].folder == "shipped"
+    assert listed["rtx4090"].folder == "shipped"
     assert "readme" not in listed
 
 
@@ -119,7 +111,6 @@ SHIPPED_FIGURES = {
     "h200-sxm": (989.5, 141),
     "mi300x": (1307.4, 192),
     "rtx4090": (165.2, 24),
-    "rx7900": (123, 24),
 }
 
 

@@ -70,7 +70,7 @@ profile instead of being typed every time:
 
 `--hardware PATH` or `--hardware NAME`, where a name is looked up first in the user's folder
 (`~/.config/llmarch/hardware/NAME.json`), then among the profiles shipped in
-`src/llmarch/data/hardware/` (e.g. `rx7900`). A profile follows the model file's rule:
+`src/llmarch/data/hardware/` (e.g. `h100-sxm`). A profile follows the model file's rule:
 required fields present (`name`, `devices`, `tflops_per_device`, `mfu`), optional ones
 (`device`, `price_per_hour`, `memory_gb_per_device`, `source`, `note`) absent when unknown. Options override single values of the
 profile (`--devices 4`, `--mfu 0.3`) and can replace it entirely (`--tflops-per-device`, `--devices`,
@@ -188,8 +188,7 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
   `llmarch hardware` lists the profiles found. Document in `docs/hardware-profile.md`.
 - [x] **T13. Shipped profiles.** (The user folder and `LLMARCH_HARDWARE_DIR` came with T12.)
   Profiles for H100 SXM, H200 SXM, B200, A100 SXM 80GB, MI300X and RTX 4090, with dense BF16
-  peak TFLOPS and memory checked against each vendor page, its URL in `source`. `rx7900` (RX 7900 XTX) already exists, with `mfu` 0.4 measured on
-  the card (`docs/research/2026-12-15_rx7900-xtx-mfu.md`, `scripts/bench_gpu_mfu.py`).
+  peak TFLOPS and memory checked against each vendor page, its URL in `source`.
 - [x] **T14. Tokens.** `--tokens`, or `--tokens-per-param`, or the Chinchilla estimate; for MoE,
   state whether the ratio uses total or active parameters (proposed: active). Rows show D and D / N.
 - [x] **T15. Training FLOPs.** `6 · N_active · D` plus the attention term as its own row, with the

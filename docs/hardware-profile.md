@@ -61,7 +61,7 @@ their first problem.
 ## Shipped profiles
 
 `src/llmarch/data/hardware/`, one device each (`--devices` scales them): `a100-sxm-80gb`,
-`b200`, `h100-sxm`, `h200-sxm`, `mi300x`, `rtx4090`, `rx7900`. `llmarch hardware` shows their
+`b200`, `h100-sxm`, `h200-sxm`, `mi300x`, `rtx4090`. `llmarch hardware` shows their
 figures.
 
 **Rule:** a shipped profile's `tflops_per_device` and `memory_gb_per_device` are read on the
@@ -70,10 +70,11 @@ vendor's page named in `source`, checked on 2026-12-15. Vendors often print BF16
 how the number was read. B200 figures are the 8-GPU system's divided by 8.
 `tests/test_hardware.py` pins every figure, so a change is deliberate.
 
-**Decision:** `mfu` is 0.4 in every shipped profile. Only `rx7900` measured it
-([research](research/2026-12-15_rx7900-xtx-mfu.md)); for the others it is an assumption, said in
-the note, which published large runs support: DeepSeek-V3's pre-training hours imply 0.40 of the
-BF16 peak and the Llama 3 paper reports 38-43 % ([research](research/2026-12-15_published-runs.md)). No shipped profile has a price, because rental prices vary.
+**Decision:** `mfu` is 0.4 in every shipped profile, an assumption said in each note, which
+published large runs support: DeepSeek-V3's pre-training hours imply 0.40 of the BF16 peak and the
+Llama 3 paper reports 38-43 % ([research](research/2026-12-15_published-runs.md)). A measured
+value belongs in a user profile or `--mfu`. No shipped profile has a price, because rental prices
+vary.
 
 ## Options
 

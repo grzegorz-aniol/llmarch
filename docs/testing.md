@@ -18,7 +18,8 @@ uv run pytest tests/test_x.py -k name   # one test
 ## Layers
 
 - **Unit** - `tests/`, no network or external services; fast enough to run on
-  every change.
+  every change. `tests/conftest.py` points `LLMARCH_HARDWARE_DIR` at an empty folder, so no
+  test sees the profiles in the developer's own config folder.
 - **Presets as fixtures** - the shipped presets (`src/llmarch/data/presets/`) are real
   models; `tests/test_params.py` requires every preset's total to equal its Hub reference
   count exactly, and every row to equal its formula evaluated on the symbols.

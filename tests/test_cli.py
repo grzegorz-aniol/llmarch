@@ -145,10 +145,10 @@ def test_output_flags_go_without_a_command():
 
 
 def test_hardware_section_from_a_profile_and_options():
-    result = run("--preset", "qwen3-8b", "--hardware", "rx7900", "--devices", "2")
+    result = run("--preset", "qwen3-8b", "--hardware", "rtx4090", "--devices", "2")
     assert result.exit_code == 0, result.output
     section = result.stdout.split("\nHardware\n")[1]
-    assert "Devices" in section and "123 TFLOPS" in section and "40 %" in section
+    assert "Devices" in section and "165.2 TFLOPS" in section and "40 %" in section
 
 
 def test_hardware_options_without_a_profile_must_be_complete():
@@ -163,7 +163,7 @@ def test_hardware_options_without_a_profile_must_be_complete():
 def test_hardware_command_lists_shipped_profiles():
     result = run("hardware")
     assert result.exit_code == 0
-    assert any(line.startswith("rx7900") and "1 × 123 TFLOPS, mfu 0.4" in line
+    assert any(line.startswith("rtx4090") and "1 × 165.2 TFLOPS, mfu 0.4" in line
                for line in result.stdout.splitlines())  # fmt: skip
 
 
