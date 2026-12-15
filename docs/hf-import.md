@@ -41,6 +41,19 @@ list can be imported as one that is built the same way: `--set model_type=llama`
 **Rule:** no work grows with a value from the config: MoE and window layer counts use
 arithmetic, never a loop over `num_hidden_layers`.
 
+## Fixing a config with `--set`
+
+`--set KEY=VALUE` (repeatable, `src/llm_arch_cli/overrides.py`) edits the config in memory before
+the import; the file is never touched. Keys are config.json keys, dotted for nested objects
+(`text_config.vocab_size`); a dotted key needs its parent object to exist, so `--set` never turns
+a config multimodal by accident. A value is parsed as JSON (`128`, `false`, `null`, `"7"`,
+`[1, 2]`), anything else is a plain string (`silu`). `null` removes a value: the importer treats
+it as absent. Assignments apply in order.
+
+Every `--set` is reported: one that fills a gap, and, as a warning, one that replaced a value the
+config had. `--set` with `--arch-model` or `--preset` is an error, because a model file is
+complete by definition.
+
 ## Families
 
 | Kind | `model_type` |

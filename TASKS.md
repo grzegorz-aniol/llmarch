@@ -153,10 +153,10 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
   (T2). A required value the config does not determine is an error that names the config key to
   supply with `--set`, never a guess. Done when the `config.json` of every preset (stored as test
   fixtures, no network in tests) imports to the preset's model file.
-- [ ] **T6. `--set` overrides.** Repeatable `--set KEY=VALUE` applied to the config in memory before
+- [x] **T6. `--set` overrides.** Repeatable `--set KEY=VALUE` applied to the config in memory before
   the import: dotted keys for nested objects, values parsed as JSON with a plain string as fallback.
-  Filled gaps and changed values are both listed in the output (changed ones as a warning). Rejected
-  with `--arch-model` and `--preset`. Tests: a config with a key removed fails with the hint, the
+  Filled gaps and changed values are both described (`Change.describe`, changed ones flagged as
+  `replaced`); printing them and the rejection with `--arch-model` and `--preset` come with T9. Tests: a config with a key removed fails with the hint, the
   same call with `--set` succeeds.
 - [ ] **T7. Hub fetch.** `--hf-repo ORG/NAME` reads `config.json` and the safetensors total from the
   Hub API with `urllib`, never weights; `HF_TOKEN` from the environment for gated repos; 401
