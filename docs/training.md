@@ -6,12 +6,12 @@ related: ["README.md", "cli.md", "hardware-profile.md", "architecture.md"]
 
 [Documentation index](README.md)
 
-Owner of: how the Training section is built and every assumption in it. Code:
+Owner of: how the Training section is built and every assumption in it (tokens, FLOPs). Code:
 `src/llm_arch_cli/training.py`. A rough heuristic by design
 ([product](product.md)): each assumption is a row or a note beside the number it shapes.
 
 **Decision:** the Training section appears when hardware or a training option (`--tokens`,
-`--tokens-per-param`) is given. Tokens need no hardware; rows that do come only with it.
+`--tokens-per-param`, `--seq-len`) is given. Tokens need no hardware; rows that do come only with it.
 
 ## Tokens
 
@@ -31,3 +31,32 @@ ratio to all parameters is shown beside it (DeepSeek-V3: 394 per active, 22 per 
 
 The options take one or the other, never both, and only a finite number above 0; option values
 enter as the symbols `D_set` and `R_set` so the rows keep the ids `D` and `R` whatever their source.
+
+## FLOPs
+
+| Row | Formula |
+| --- | --- |
+| Training FLOPs, parameters `C_param` | `6 · P_active · D` |
+| Sequence length `s` | `s_set`, from `--seq-len` |
+| Equivalent length, sliding layers `s_swa` | `2 · min(s, W) − min(s, W) · min(s, W) / s` |
+| Training FLOPs, attention scores `C_attn` | `3 · n_q · (d_qk + d_v) · (L_att · s) · D` |
+| Training FLOPs `C` | `C_param + C_attn`, or `C_param` without `--seq-len` |
+
+- **Parameters:** each parameter costs 2 FLOPs per token forward and 4 backward (Kaplan et al.
+  2020). `P_active` includes the input embedding and learned positions, which are lookups that
+  cost nothing, so with untied embeddings the term slightly overestimates (a tied embedding
+  stands for the LM head's matrix product, which does cost). It leaves out the MTP modules,
+  whose extra block per token it underestimates. The row's note says both.
+- **Attention scores:** `QKᵀ` and `AV` multiply over the context, which a causal mask halves on
+  average; ×3 for the backward pass. With `d_qk = d_v = d_h` this is Kaplan's
+  `6 · L · s · n_q · d_h` per token (table 1); MLA uses `d_qk = d_nope + d_rope` and `d_v`.
+  Sliding-window layers attend at most `W` tokens back: their mean context doubled, `s_swa`,
+  replaces `s`, and `L_att · s` becomes `L_full · s + L_swa · s_swa`.
+
+**Decision:** `--seq-len` is optional and never taken from the model. Without it the attention
+row is left out and the total's note says so; the model's maximum context would overstate it
+(Qwen3 8B at its 40 960 tokens: 74 % of the parameter term, while most of its pre-training ran at
+4 096 tokens, where the term is 7 %).
+A value above `max_position_embeddings` is an error.
+
+FLOPs display as `1.9 × 10^24 FLOPs`; `--json` keeps the exact integer.

@@ -192,7 +192,7 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
   the card (`docs/research/2026-12-15_rx7900-xtx-mfu.md`, `scripts/bench_gpu_mfu.py`).
 - [x] **T14. Tokens.** `--tokens`, or `--tokens-per-param`, or the Chinchilla estimate; for MoE,
   state whether the ratio uses total or active parameters (proposed: active). Rows show D and D / N.
-- [ ] **T15. Training FLOPs.** `6 · N_active · D` plus the attention term as its own row, with the
+- [x] **T15. Training FLOPs.** `6 · N_active · D` plus the attention term as its own row, with the
   sources named; MTP modules counted or not, stated in the note. Needs a sequence length
   (`--seq-len`, required for the training estimate, or the model's context, decided here).
 - [ ] **T16. Time and cost.** From the hardware: compute time in hours and days, device-hours, and

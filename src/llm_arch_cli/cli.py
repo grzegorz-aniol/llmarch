@@ -106,6 +106,10 @@ def main(
         float | None,
         typer.Option("--tokens-per-param", help="Training tokens per active parameter."),
     ] = None,
+    seq_len: Annotated[
+        int | None,
+        typer.Option("--seq-len", help="Training sequence length; adds the attention FLOPs."),
+    ] = None,
     as_json: Annotated[
         bool, typer.Option("--json", help="Raw values with formulas, as JSON.")
     ] = False,
@@ -136,8 +140,8 @@ def main(
         arch_model=arch_model, hf_config=hf_config, hf_repo=hf_repo, preset=preset, sets=sets or [],
     )  # fmt: skip
     machine = attempt(resolve_hardware, hardware, overrides)
-    training = TrainingOptions(tokens, tokens_per_param)
-    given = attempt(training_symbols, training)
+    training = TrainingOptions(tokens, tokens_per_param, seq_len)
+    given = attempt(training_symbols, training, loaded.model.max_position_embeddings)
     rows = model_rows(loaded.model)
     sections = [("Model", rows.properties), ("Parameters", rows.parameters)]
     if machine is not None:
@@ -145,8 +149,7 @@ def main(
         sections.append(("Hardware", hardware_rows(machine, Rows(rows.symbols))))
     if machine is not None or training.given:
         rows.symbols.update(given)
-        moe = loaded.model.moe is not None
-        sections.append(("Training", training_rows(Rows(rows.symbols), moe)))
+        sections.append(("Training", training_rows(Rows(rows.symbols), loaded.model)))
     name, found = loaded.model.name, notes(loaded)
     if as_json:
         typer.echo(render_json(name, sections, found), nl=False)

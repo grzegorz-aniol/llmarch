@@ -14,8 +14,8 @@ from llm_arch_cli.training import (
 def training(preset, **options):
     model = load_preset(preset)
     symbols = model_rows(model).symbols
-    symbols.update(training_symbols(TrainingOptions(**options)))
-    return {r.id: r for r in training_rows(Rows(symbols), model.moe is not None)}, symbols
+    symbols.update(training_symbols(TrainingOptions(**options), model.max_position_embeddings))
+    return {r.id: r for r in training_rows(Rows(symbols), model)}, symbols
 
 
 def test_default_tokens_are_chinchilla_twenty_per_active_parameter():
@@ -53,8 +53,44 @@ def test_moe_uses_active_parameters_and_also_shows_all():
         ({"tokens_per_param": -5}, "--tokens-per-param -5: must be a finite number above 0"),
         ({"tokens": float("nan")}, "--tokens nan: must be a finite"),
         ({"tokens": float("inf")}, "--tokens inf: must be a finite"),
+        ({"seq_len": 0}, "--seq-len 0: must be 1 to the model's context, 4096"),
+        ({"seq_len": 4097}, "--seq-len 4097: must be 1 to the model's context, 4096"),
     ],
 )
 def test_rejects_contradicting_or_out_of_range_options(options, message):
     with pytest.raises(TrainingError, match=message):
-        training_symbols(TrainingOptions(**options))
+        training_symbols(TrainingOptions(**options), 4096)
+
+
+def test_parameter_flops_are_six_per_active_parameter_per_token():
+    rows, symbols = training("qwen3-30b-a3b", tokens=1e12)
+    assert rows["C_param"].value == 6 * symbols["P_active"] * 10**12
+    assert "no MTP modules" in rows["C_param"].note
+    assert "MTP modules not" in training("deepseek-v3-671b")[0]["C_param"].note
+
+
+def test_without_seq_len_attention_is_left_out_and_said_so():
+    rows, _ = training("qwen3-8b")
+    assert "C_attn" not in rows and "s" not in rows
+    assert rows["C"].formula == "C_param" and "give --seq-len" in rows["C"].note
+
+
+def test_attention_flops_follow_kaplan_for_standard_attention():
+    rows, symbols = training("qwen3-8b", tokens=36e12, seq_len=4096)
+    assert rows["C_attn"].value == 6 * 36 * 4096 * (32 * 128) * 36 * 10**12
+    assert rows["C"].value == rows["C_param"].value + rows["C_attn"].value
+
+
+def test_mla_attention_uses_query_key_and_value_head_sizes():
+    rows, _ = training("deepseek-v3-671b", tokens=1e12, seq_len=4096)
+    assert rows["C_attn"].value == 3 * 128 * (128 + 64 + 128) * 61 * 4096 * 10**12
+
+
+@pytest.mark.parametrize(("seq_len", "equivalent"), [(256, 256), (512, 512), (32768, 1016)])
+def test_sliding_window_layers_attend_at_most_the_window(seq_len, equivalent):
+    rows, symbols = training("gemma-3-1b", tokens=1e12, seq_len=seq_len)
+    assert symbols["W"] == 512
+    assert rows["s_swa"].value == equivalent
+    full, swa = symbols["L_full"], symbols["L_swa"]
+    expected = 3 * 4 * 2 * 256 * (full * seq_len + swa * equivalent) * 10**12
+    assert rows["C_attn"].value == expected

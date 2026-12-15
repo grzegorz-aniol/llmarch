@@ -35,6 +35,9 @@ def display(row: Row) -> str:
             return f"{format_number(round(row.value, 1))} %"
         case "ratio":
             return format_number(round(row.value, 3))
+        case "flops":
+            mantissa, exponent = f"{row.value:.3e}".split("e")
+            return f"{float(mantissa):g} × 10^{int(exponent)} FLOPs"
         case "tflops":
             return f"{format_number(row.value)} TFLOPS"
         case "per_hour":

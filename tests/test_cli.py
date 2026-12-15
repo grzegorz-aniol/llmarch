@@ -171,6 +171,7 @@ def test_training_section_appears_with_token_options_or_hardware():
     assert "\nTraining\n" not in run("--preset", "qwen3-8b").stdout
     assert "\nTraining\n" in run("--preset", "qwen3-8b", "--tokens", "36e12").stdout
     assert "\nTraining\n" in run("--preset", "qwen3-8b", "--hardware", "h100-sxm").stdout
+    assert "\nTraining\n" in run("--preset", "qwen3-8b", "--seq-len", "4096").stdout
 
 
 def test_contradicting_token_options_are_one_error_line():
@@ -183,3 +184,8 @@ def test_any_main_option_with_a_command_is_an_error():
     for options in (["--devices", "0"], ["--tokens", "1e12"], ["--explain"]):
         result = run(*options, "presets")
         assert result.exit_code == 1, options
+
+
+def test_flops_are_shown_in_scientific_notation():
+    result = run("--preset", "qwen3-8b", "--tokens", "36e12", "--seq-len", "4096")
+    assert "1.9 × 10^24 FLOPs" in result.stdout
