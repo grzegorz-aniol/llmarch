@@ -23,6 +23,10 @@ class ModelRows:
     parameters: list[Row | Fact]
     symbols: dict[str, Number]
 
+    def value(self, id: str) -> Number:
+        """The value of a numeric row, by its id."""
+        return self.symbols[id]
+
 
 def model_symbols(m: Model) -> dict[str, Number]:
     """The model's fields under the symbols the formulas use; absent features define none."""

@@ -169,8 +169,8 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
 
 ## Phase 3: command line and output
 
-- [ ] **T9. CLI.** The commands of the Design sketch, with `typer`, including `llm-arch presets`
-  and `--preset NAME`. Exactly one model source option is required;
+- [x] **T9. CLI.** The commands of the Design sketch, with `typer`, including `llm-arch presets`
+  and `--preset NAME` (`llm-arch hardware` comes with T12). Exactly one model source option is required;
   none or two is an error listing the four. Exit code ≠ 0 with a one-line reason on bad input.
 - [ ] **T10. Output formats.** Aligned table with grouped thousands and human units (B params,
   GiB, days, PFLOP/s-days), `--json` with raw numbers, `--explain` with formulas. Import warnings

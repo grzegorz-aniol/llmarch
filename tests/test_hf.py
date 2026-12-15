@@ -12,8 +12,7 @@ CONFIGS = Path(__file__).parent / "fixtures" / "hf_configs"
 
 
 def total(config: dict) -> int:
-    rows = model_rows(import_config(config).model).parameters
-    return next(r.value for r in rows if r.id == "P_total")
+    return model_rows(import_config(config).model).value("P_total")
 
 
 def imported(config: dict) -> dict:

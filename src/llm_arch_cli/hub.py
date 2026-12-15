@@ -138,8 +138,7 @@ def import_repo(text: str, assignments: Sequence[str] = ()) -> RepoImport:
         warnings.append(f"No reference count: {error}")
     if hub is None:
         return RepoImport(imported.model, data, warnings, changes)
-    rows = model_rows(imported.model).parameters
-    ours = next(r.value for r in rows if r.id == "P_total")
+    ours = model_rows(imported.model).value("P_total")
     extra, note = explain_gap(imported.model, hub, ours, imported.multimodal)
     if hub - ours != extra:
         warnings.append(

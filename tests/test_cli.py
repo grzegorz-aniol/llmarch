@@ -72,3 +72,54 @@ def test_a_missing_file_is_a_one_line_error():
     assert result.exit_code == 1
     assert result.stderr.startswith("llm-arch: [Errno 2]")
     assert result.stderr.count("\n") == 1
+
+
+def test_main_command_prints_model_facts_and_parameters():
+    result = run("--preset", "qwen3-8b")
+    assert result.exit_code == 0, result.output
+    lines = result.stdout.splitlines()
+    assert lines[0] == "Qwen3 8B"
+    assert "Model" in lines and "Parameters" in lines
+    total = next(line for line in lines if "Total parameters" in line)
+    assert total.split()[-4:] == ["8", "190", "735", "360"]
+    assert "Notes" not in lines
+
+
+def test_main_command_lists_set_changes_and_warnings_under_the_table(tmp_path):
+    result = run("--hf-config", str(CONFIGS / "qwen3-8b.json"), "--set", "head_dim=64")
+    assert result.exit_code == 0, result.output
+    notes = result.stdout.split("\nNotes\n")[1]
+    assert notes == "  warning: --set head_dim=64 replaced the config value 128\n"
+
+
+def test_main_command_loads_a_model_file(tmp_path):
+    out = tmp_path / "m.json"
+    run("convert", "--hf-config", str(CONFIGS / "gpt-2-124m.json"), "-o", str(out))
+    result = run("--arch-model", str(out))
+    assert result.exit_code == 0, result.output
+    assert "Position embedding" in result.stdout
+
+
+def test_main_command_errors_are_one_line():
+    for args, message in [
+        ((), None),
+        (("--preset", "qwen3-8b", "--hf-repo", "a/b"), "(got --hf-repo and --preset)"),
+        (("--preset", "qwen3-8b", "--set", "x=1"), "a model from --preset is complete"),
+        (("--preset", "nope"), "Unknown preset 'nope'"),
+        (("--preset", "qwen3-8b", "presets"), "model options go without a command"),
+    ]:
+        result = run(*args)
+        if message is None:
+            assert "Usage" in result.output  # no arguments: the help
+            continue
+        assert result.exit_code == 1, args
+        assert result.stderr.startswith("llm-arch: ") and message in result.stderr
+        assert result.stderr.count("\n") == 1
+
+
+def test_presets_lists_name_title_and_total():
+    result = run("presets")
+    assert result.exit_code == 0
+    lines = result.stdout.splitlines()
+    assert len(lines) == 21
+    assert lines[0].split() == ["command-r-35b", "Command", "R", "35B", "32.30", "B", "parameters"]
