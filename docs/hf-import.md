@@ -54,6 +54,24 @@ Every `--set` is reported: one that fills a gap, and, as a warning, one that rep
 config had. `--set` with `--arch-model` or `--preset` is an error, because a model file is
 complete by definition.
 
+## From a Hub repo
+
+`--hf-repo ORG/NAME` (`src/llm_arch_cli/hub.py`) fetches `config.json` from
+`huggingface.co/ORG/NAME/resolve/main/` and the safetensors total from the Hub API
+(`/api/models/ORG/NAME?expand[]=safetensors`); never weights. A huggingface.co URL is accepted
+in place of the name. `--set` applies to the fetched config as to a file.
+
+The count fills the model's [`reference`](model-file.md#optional-sections). A known gap
+between it and our total is written into `not_parameters` with its cause: the vision part of a
+multimodal model, a tied LM head stored a second time, MLA's RoPE `inv_freq` buffers, causal-mask
+buffers (with GPT-NeoX's `inv_freq` buffers). Any other difference is a warning that a field is probably wrong. Without a count
+(no safetensors, or the API failing) the model has no `reference` and a warning says why.
+
+**Sensitive:** `HF_TOKEN` (from the environment, `src/llm_arch_cli/settings.py`) is sent as a
+bearer token to huggingface.co only, and never printed. The Hub answers 401 alike for missing,
+private and gated repos, so the error says all three. A repo name must match `organisation/name`
+before it goes into a URL, and an answer is read up to 10 MiB.
+
 ## Families
 
 | Kind | `model_type` |

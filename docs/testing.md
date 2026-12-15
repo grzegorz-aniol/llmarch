@@ -24,6 +24,8 @@ uv run pytest tests/test_x.py -k name   # one test
   count exactly, and every row to equal its formula evaluated on the symbols.
 - **Hugging Face configs** - `tests/fixtures/hf_configs/` holds the `config.json` of every
   preset, downloaded once from the Hub; tests never use the network.
+- **Hub responses** - `tests/fixtures/hub/` holds recorded answers of the Hub API; the tests
+  replace `hub._get` with a lookup in them.
 - **Documentation** - `tests/test_docs.py` runs `scripts/check_docs.py`, so broken
   links and orphaned documents fail the suite.
 

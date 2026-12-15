@@ -158,7 +158,7 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
   Filled gaps and changed values are both described (`Change.describe`, changed ones flagged as
   `replaced`); printing them and the rejection with `--arch-model` and `--preset` come with T9. Tests: a config with a key removed fails with the hint, the
   same call with `--set` succeeds.
-- [ ] **T7. Hub fetch.** `--hf-repo ORG/NAME` reads `config.json` and the safetensors total from the
+- [x] **T7. Hub fetch.** `--hf-repo ORG/NAME` reads `config.json` and the safetensors total from the
   Hub API with `urllib`, never weights; `HF_TOKEN` from the environment for gated repos; 401
   reported as "not found, private or gated". The repo's count fills the model's `reference` section; the known gaps of
   `explainHFCount` (tied head stored twice, the vision part of a multimodal model) go into
