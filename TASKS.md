@@ -198,7 +198,7 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
 - [x] **T16. Time and cost.** From the hardware: compute time in hours and days, device-hours, and
   cost when the profile has a price. (T14 decided: the Training section appears with hardware or a
   training option; rows that need hardware appear only with it.)
-- [ ] **T17. Inverse questions.** Given `--days` or `--budget` with hardware: how many tokens fit.
+- [x] **T17. Inverse questions.** Given `--days` or `--budget` with hardware: how many tokens fit.
   Given a compute budget only: compute-optimal N and D (Chinchilla, `C = 6ND`, `D = 20N`, so
   `N = √(C / 120)`).
 - [ ] **T18. Sanity check against published runs.** Compare the estimate with GPU-hours published

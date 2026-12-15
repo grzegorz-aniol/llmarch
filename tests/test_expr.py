@@ -54,7 +54,7 @@ def test_float_symbols_are_accepted():
     ("formula", "variables", "message"),
     [
         ("a + 1", {}, "Unknown symbol a"),
-        ("sqrt(4)", {}, "Unknown function sqrt"),
+        ("log(4)", {}, "Unknown function log"),
         ("ceil(1, 2)", {}, "ceil takes 1 argument"),
         ("x + 1", {"x": True}, "Symbol x is not a number"),
         ("x + 1", {"x": "3"}, "Symbol x is not a number"),
@@ -136,3 +136,12 @@ def test_power_binds_tighter_than_minus_and_associates_right(formula, value):
 def test_power_errors(formula, message):
     with pytest.raises(FormulaError, match=re.escape(message)):
         evaluate(formula, {})
+
+
+def test_sqrt_is_exact_for_squares_and_rejects_negatives():
+    assert evaluate("sqrt(16)", {}) == 4 and evaluate("sqrt(9 / 4)", {}) == 1.5
+    assert evaluate("sqrt(2)", {}) == pytest.approx(2**0.5)
+    with pytest.raises(
+        FormulaError, match=re.escape("sqrt of a negative number, -1, in: sqrt(-1)")
+    ):
+        evaluate("sqrt(-1)", {})

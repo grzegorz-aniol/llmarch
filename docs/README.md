@@ -19,7 +19,7 @@ for every change, then only the subject you touch; you do not need every sibling
 | Importing a Hugging Face `config.json`: families, defaults, errors | [Hugging Face import](hf-import.md) |
 | Commands, options, output streams and exit codes | [Command line](cli.md) |
 | Hardware profiles: fields, lookup, options | [Hardware profile](hardware-profile.md) |
-| Training estimate: tokens and the assumptions behind them | [Training estimate](training.md) |
+| Training estimate: FLOPs, tokens, budgets, time, cost and their assumptions | [Training estimate](training.md) |
 | Setup, commands, agent configuration, contribution workflow | [Development](development.md) |
 | Test layers, how to run and write tests | [Testing](testing.md) |
 | Dated research, spikes and evaluations | [Research](research/README.md) |

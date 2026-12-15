@@ -106,6 +106,18 @@ def main(
         float | None,
         typer.Option("--tokens-per-param", help="Training tokens per active parameter."),
     ] = None,
+    flops: Annotated[
+        float | None,
+        typer.Option("--flops", help="Compute budget in FLOPs, e.g. 1e24: the tokens it buys."),
+    ] = None,
+    days: Annotated[
+        float | None,
+        typer.Option("--days", help="Time budget on the hardware: the tokens it buys."),
+    ] = None,
+    budget: Annotated[
+        float | None,
+        typer.Option("--budget", help="Money budget at the hardware's price: the tokens it buys."),
+    ] = None,
     seq_len: Annotated[
         int | None,
         typer.Option("--seq-len", help="Training sequence length; adds the attention FLOPs."),
@@ -140,8 +152,8 @@ def main(
         arch_model=arch_model, hf_config=hf_config, hf_repo=hf_repo, preset=preset, sets=sets or [],
     )  # fmt: skip
     machine = attempt(resolve_hardware, hardware, overrides)
-    training = TrainingOptions(tokens, tokens_per_param, seq_len)
-    given = attempt(training_symbols, training, loaded.model.max_position_embeddings)
+    training = TrainingOptions(tokens, tokens_per_param, flops, days, budget, seq_len)
+    given = attempt(training_symbols, training, loaded.model.max_position_embeddings, machine)
     rows = model_rows(loaded.model)
     sections = [("Model", rows.properties), ("Parameters", rows.parameters)]
     if machine is not None:

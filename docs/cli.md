@@ -15,7 +15,7 @@ Owner of: the commands, their options and what they print. Code: `src/llm_arch_c
 llm-arch (--arch-model PATH | --hf-config PATH | --hf-repo ORG/NAME | --preset NAME)
          [--set KEY=VALUE ...]
          [--hardware PATH|NAME] [--devices N] [--tflops-per-device F] [--mfu F] [--price-per-hour P]
-         [--tokens N | --tokens-per-param R] [--seq-len N]
+         [--tokens N | --tokens-per-param R | --flops C | --days T | --budget M] [--seq-len N]
          [--json | --explain]
 llm-arch convert (--hf-config PATH | --hf-repo ORG/NAME) [--set KEY=VALUE ...] [-o FILE]
 llm-arch presets

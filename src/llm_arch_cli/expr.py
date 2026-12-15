@@ -3,7 +3,7 @@
 Every number the tool prints is computed by evaluating the formula string it shows, so the
 explanation cannot drift from the value. Grammar: numbers, identifiers, ``+ - − * · × /``,
 ``^`` with a whole exponent (tighter than unary minus, right to left), parentheses and the
-functions ``min max ceil floor``.
+functions ``min max ceil floor sqrt``.
 """
 
 import math
@@ -43,11 +43,22 @@ def _floor(x: Fraction) -> Fraction:
     return Fraction(math.floor(x))
 
 
+def _sqrt(x: Fraction) -> Fraction:
+    """Exact for a square of a fraction, otherwise as close as a float gets."""
+    if x < 0:
+        raise FormulaError(f"sqrt of a negative number, {x},")
+    num, den = math.isqrt(x.numerator), math.isqrt(x.denominator)
+    if num * num == x.numerator and den * den == x.denominator:
+        return Fraction(num, den)
+    return Fraction(math.sqrt(x))
+
+
 FUNCTIONS: dict[str, tuple[Callable[..., Fraction], int | None]] = {
     "min": (_min, None),
     "max": (_max, None),
     "ceil": (_ceil, 1),
     "floor": (_floor, 1),
+    "sqrt": (_sqrt, 1),
 }
 
 
@@ -201,7 +212,10 @@ class _Parser:
             raise FormulaError(
                 f"{name} takes {arity} argument(s), got {len(args)} in: {self.formula}"
             )
-        return function(*args)
+        try:
+            return function(*args)
+        except FormulaError as error:
+            raise FormulaError(f"{error} in: {self.formula}") from error
 
 
 def evaluate(formula: str, variables: Mapping[str, Number]) -> Number:

@@ -177,7 +177,9 @@ def test_training_section_appears_with_token_options_or_hardware():
 def test_contradicting_token_options_are_one_error_line():
     result = run("--preset", "qwen3-8b", "--tokens", "1e12", "--tokens-per-param", "20")
     assert result.exit_code == 1
-    assert result.stderr == "llm-arch: give --tokens or --tokens-per-param, not both\n"
+    assert result.stderr == (
+        "llm-arch: give one option that sets the training tokens, not --tokens and --tokens-per-param\n"
+    )
 
 
 def test_any_main_option_with_a_command_is_an_error():
@@ -197,3 +199,16 @@ def test_training_time_and_cost_with_a_priced_profile():
     assert result.exit_code == 0, result.output
     assert "20\u202f831.3 h" in result.stdout and "868 days" in result.stdout
     assert "3\u202f124\u202f701.4" in result.stdout
+
+
+def test_a_days_budget_on_hardware_gives_the_tokens_it_buys():
+    result = run("--preset", "qwen3-8b", "--seq-len", "4096", "--hardware", "h100-sxm",
+                 "--devices", "64", "--days", "30")  # fmt: skip
+    assert result.exit_code == 0, result.output
+    assert "1 244 278 891 445" in result.stdout and "30 days" in result.stdout
+
+
+def test_a_budget_without_hardware_is_one_error_line():
+    result = run("--preset", "qwen3-8b", "--days", "3")
+    assert result.exit_code == 1
+    assert result.stderr.startswith("llm-arch: --days needs hardware")
