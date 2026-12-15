@@ -65,6 +65,8 @@ Sketch the pattern for repeated structures instead of listing every file. -->
 - `src/llm_arch_cli/rows.py` - `Row`, `Fact` and the `Rows` builder that evaluates formulas.
 - `src/llm_arch_cli/params.py` - architecture facts and parameter rows of a model.
 - `src/llm_arch_cli/hf.py` - `config.json` import; see [Hugging Face import](hf-import.md).
+- `src/llm_arch_cli/cli.py` - the `typer` app: commands, options, error and warning output.
+- `src/llm_arch_cli/sources.py` - the four model source options, exactly one per call.
 - `src/llm_arch_cli/hub.py` - `--hf-repo`: Hub fetch and the reference count.
 - `src/llm_arch_cli/settings.py` - the only reader of environment variables.
 - `src/llm_arch_cli/overrides.py` - `--set KEY=VALUE` edits of a config before the import.

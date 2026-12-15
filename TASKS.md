@@ -164,7 +164,7 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
   `explainHFCount` (tied head stored twice, the vision part of a multimodal model) go into
   `not_parameters` with a note, so the difference shown next to ours is explained.
   Tests use recorded responses.
-- [ ] **T8. `llm-arch convert`.** Writes the model file from `--hf-config` or `--hf-repo`, with
+- [x] **T8. `llm-arch convert`.** Writes the model file from `--hf-config` or `--hf-repo`, with
   `--set` applied and the import warnings printed to stderr.
 
 ## Phase 3: command line and output

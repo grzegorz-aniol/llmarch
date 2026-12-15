@@ -72,6 +72,14 @@ bearer token to huggingface.co only, and never printed. The Hub answers 401 alik
 private and gated repos, so the error says all three. A repo name must match `organisation/name`
 before it goes into a URL, and an answer is read up to 10 MiB.
 
+## `llm-arch convert`
+
+`llm-arch convert (--hf-config PATH | --hf-repo ORG/NAME) [--set KEY=VALUE ...] [-o FILE]`
+writes the imported model file (with `reference` for a repo) to stdout or `FILE`, so it can be
+read, edited and loaded with `--arch-model`. Warnings and `--set` changes go to stderr, so the
+output can be piped; a replaced value is prefixed `warning:`. Any error is one line on stderr,
+`llm-arch: <reason>`, with exit code 1.
+
 ## Families
 
 | Kind | `model_type` |
