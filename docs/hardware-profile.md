@@ -54,6 +54,22 @@ the same name. The user's folder is `LLM_ARCH_HARDWARE_DIR`, else
 `src/llm_arch_cli/settings.py`). `llm-arch hardware` lists every profile found, invalid ones with
 their first problem.
 
+## Shipped profiles
+
+`src/llm_arch_cli/data/hardware/`, one device each (`--devices` scales them): `a100-sxm-80gb`,
+`b200`, `h100-sxm`, `h200-sxm`, `mi300x`, `rtx4090`, `rx7900`. `llm-arch hardware` shows their
+figures.
+
+**Rule:** a shipped profile's `tflops_per_device` and `memory_gb_per_device` are read on the
+vendor's page named in `source`, checked on 2026-12-15. Vendors often print BF16 with sparsity
+(an asterisk or footnote); the profile takes the dense figure, half of it, and its `note` says
+how the number was read. B200 figures are the 8-GPU system's divided by 8.
+`tests/test_hardware.py` pins every figure, so a change is deliberate.
+
+**Decision:** `mfu` is 0.4 in every shipped profile. Only `rx7900` measured it
+([research](research/2026-12-15_rx7900-xtx-mfu.md)); for the others it is an assumption, said in
+the note. No shipped profile has a price, because rental prices vary.
+
 ## Options
 
 `--devices`, `--tflops-per-device`, `--mfu` and `--price-per-hour` override single values of the

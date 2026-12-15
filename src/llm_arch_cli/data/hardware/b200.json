@@ -1,0 +1,10 @@
+{
+  "name": "NVIDIA B200, 1 GPU",
+  "device": "NVIDIA B200",
+  "devices": 1,
+  "tflops_per_device": 2250,
+  "mfu": 0.4,
+  "memory_gb_per_device": 180,
+  "source": "https://www.nvidia.com/en-us/data-center/hgx/",
+  "note": "Per GPU, 8-GPU system figures divided by 8: FP16/BF16 36 PFLOPS sparse on the HGX B200 page (source; dense is half), 1,440 GB on the DGX B200 page (https://www.nvidia.com/en-us/data-center/dgx-b200/). mfu 0.4 is an assumption, not a measurement: override it with --mfu. No price: rental prices vary; give --price-per-hour."
+}

@@ -1,0 +1,10 @@
+{
+  "name": "NVIDIA H200 SXM, 1 GPU",
+  "device": "NVIDIA H200 SXM",
+  "devices": 1,
+  "tflops_per_device": 989.5,
+  "mfu": 0.4,
+  "memory_gb_per_device": 141,
+  "source": "https://www.nvidia.com/en-us/data-center/h200/",
+  "note": "NVIDIA prints BF16 Tensor Core 1,979 TFLOPS with sparsity; dense is half. mfu 0.4 is an assumption, not a measurement: override it with --mfu. No price: rental prices vary; give --price-per-hour."
+}

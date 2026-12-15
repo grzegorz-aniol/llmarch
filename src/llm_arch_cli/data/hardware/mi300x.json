@@ -1,0 +1,10 @@
+{
+  "name": "AMD Instinct MI300X, 1 GPU",
+  "device": "AMD Instinct MI300X",
+  "devices": 1,
+  "tflops_per_device": 1307.4,
+  "mfu": 0.4,
+  "memory_gb_per_device": 192,
+  "source": "https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html",
+  "note": "AMD prints 1,307.4 TFLOPS peak BF16 dense (2,614.9 with sparsity). mfu 0.4 is an assumption, not a measurement: override it with --mfu. No price: rental prices vary; give --price-per-hour."
+}

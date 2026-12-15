@@ -108,3 +108,27 @@ def test_unknown_or_invalid_names(name):
 def test_a_value_with_a_slash_is_a_path():
     with pytest.raises(FileNotFoundError):
         resolve_hardware("no/such/profile", NONE)
+
+
+# Dense BF16 TFLOPS and memory of each shipped profile, as checked on the vendor page in `source`.
+VENDORS = ("https://www.nvidia.com/", "https://images.nvidia.com/", "https://www.amd.com/")
+SHIPPED_FIGURES = {
+    "a100-sxm-80gb": (312, 80),
+    "b200": (2250, 180),
+    "h100-sxm": (989.5, 80),
+    "h200-sxm": (989.5, 141),
+    "mi300x": (1307.4, 192),
+    "rtx4090": (165.2, 24),
+    "rx7900": (123, 24),
+}
+
+
+def test_shipped_profiles_are_valid_and_sourced():
+    shipped = {p.name: p.hardware for p in list_profiles() if p.folder == "shipped"}
+    assert set(shipped) == set(SHIPPED_FIGURES)
+    for name, hw in shipped.items():
+        assert hw is not None, name
+        assert (hw.tflops_per_device, hw.memory_gb_per_device) == SHIPPED_FIGURES[name]
+        assert hw.devices == 1
+        assert hw.source is not None and hw.source.startswith(VENDORS), name
+        assert hw.note and "mfu" in hw.note

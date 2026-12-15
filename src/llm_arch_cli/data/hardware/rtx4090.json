@@ -1,0 +1,10 @@
+{
+  "name": "NVIDIA GeForce RTX 4090, 1 card",
+  "device": "NVIDIA GeForce RTX 4090",
+  "devices": 1,
+  "tflops_per_device": 165.2,
+  "mfu": 0.4,
+  "memory_gb_per_device": 24,
+  "source": "https://images.nvidia.com/aem-dam/Solutions/geforce/ada/nvidia-ada-gpu-architecture.pdf",
+  "note": "Ada whitepaper, table 2: peak BF16 Tensor TFLOPS with FP32 accumulate 165.2 dense (330.4 with sparsity). mfu 0.4 is an assumption, not a measurement: override it with --mfu. No price: rental prices vary; give --price-per-hour."
+}

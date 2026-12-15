@@ -186,9 +186,9 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
   defaults, unknown keys rejected); `--hardware PATH` or `--hardware NAME` from the profiles folder;
   single-value overrides from options; the same values entirely from options without a profile.
   `llm-arch hardware` lists the profiles found. Document in `docs/hardware-profile.md`.
-- [ ] **T13. Shipped profiles.** (The user folder and `LLM_ARCH_HARDWARE_DIR` came with T12.)
-  Profiles for common cards (e.g. H100 SXM, H200, B200, A100, MI300X, RTX 4090), with dense BF16 peak TFLOPS and memory checked against each
-  datasheet, its URL in `source`. `rx7900` (RX 7900 XTX) already exists, with `mfu` 0.4 measured on
+- [x] **T13. Shipped profiles.** (The user folder and `LLM_ARCH_HARDWARE_DIR` came with T12.)
+  Profiles for H100 SXM, H200 SXM, B200, A100 SXM 80GB, MI300X and RTX 4090, with dense BF16
+  peak TFLOPS and memory checked against each vendor page, its URL in `source`. `rx7900` (RX 7900 XTX) already exists, with `mfu` 0.4 measured on
   the card (`docs/research/2026-12-15_rx7900-xtx-mfu.md`, `scripts/bench_gpu_mfu.py`).
 - [ ] **T14. Tokens.** `--tokens`, or `--tokens-per-param`, or the Chinchilla estimate; for MoE,
   state whether the ratio uses total or active parameters (proposed: active). Rows show D and D / N.
