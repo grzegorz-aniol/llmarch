@@ -25,6 +25,18 @@ llm-arch presets
   output can be piped.
 - **`presets`** lists the shipped models: the name for `--preset`, the display name, the total.
 
+## Examples
+
+`examples/` holds inputs to try; `tests/test_examples.py` runs the CLI on each.
+
+```bash
+uv run llm-arch --arch-model examples/tiny-model.json          # hand-written, 16M
+uv run llm-arch --arch-model examples/dense-sliding-window.json --explain
+uv run llm-arch --arch-model examples/moe-model.json --json    # 10.5B total, 2.07B active
+uv run llm-arch --hf-config examples/config-missing-kv-heads.json   # fails, names the fix
+uv run llm-arch --hf-config examples/config-missing-kv-heads.json --set num_key_value_heads=8
+```
+
 ## Output
 
 Code: `src/llm_arch_cli/output.py`.

@@ -175,9 +175,9 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
 - [x] **T10. Output formats.** Aligned table with grouped thousands and human units (B params;
   GiB, days and FLOPs come with the rows that need them), `--json` with raw numbers, `--explain` with formulas. Import warnings
   and `--set` changes printed under the table.
-- [ ] **T11. Examples.** `examples/` with a hand-written small model, a dense and an MoE model, a
-  config.json with a missing key (run with `--set`), and a hardware profile. A test runs the CLI on
-  each.
+- [x] **T11. Examples.** `examples/` with a hand-written small model, a dense and an MoE model, a
+  config.json with a missing key (run with `--set`); the hardware profile example comes with T12.
+  A test runs the CLI on each.
 
 ## Phase 4: hardware, training time and cost
 
