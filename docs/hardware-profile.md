@@ -68,7 +68,8 @@ how the number was read. B200 figures are the 8-GPU system's divided by 8.
 
 **Decision:** `mfu` is 0.4 in every shipped profile. Only `rx7900` measured it
 ([research](research/2026-12-15_rx7900-xtx-mfu.md)); for the others it is an assumption, said in
-the note. No shipped profile has a price, because rental prices vary.
+the note, which published large runs support: DeepSeek-V3's pre-training hours imply 0.40 of the
+BF16 peak and the Llama 3 paper reports 38-43 % ([research](research/2026-12-15_published-runs.md)). No shipped profile has a price, because rental prices vary.
 
 ## Options
 

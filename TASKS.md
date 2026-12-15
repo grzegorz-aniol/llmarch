@@ -201,7 +201,7 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
 - [x] **T17. Inverse questions.** Given `--days` or `--budget` with hardware: how many tokens fit.
   Given a compute budget only: compute-optimal N and D (Chinchilla, `C = 6ND`, `D = 20N`, so
   `N = √(C / 120)`).
-- [ ] **T18. Sanity check against published runs.** Compare the estimate with GPU-hours published
+- [x] **T18. Sanity check against published runs.** Compare the estimate with GPU-hours published
   in model cards or papers (e.g. Llama 3.1, DeepSeek-V3), read from the sources, and note the
   effective utilisation they imply. Save as a dated research snapshot in `docs/research/`; it
   grounds the `mfu` values in the example profiles.

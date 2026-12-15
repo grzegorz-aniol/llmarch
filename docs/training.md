@@ -92,5 +92,7 @@ Only with hardware ([hardware profile](hardware-profile.md)):
 
 The time is compute only, as the row's note says: it assumes the run achieves `mfu` of the dense
 BF16 peak throughout, with no restarts, evaluation or idle devices. `mfu` is the main lever and
-the main uncertainty; the shipped profiles say where theirs comes from. Durations show three
+the main uncertainty; the shipped profiles say where theirs comes from. Checked against published
+runs, `6 · N · D` reproduces Llama 3 405B's published budget of 3.8 × 10^25 FLOPs
+([research](research/2026-12-15_published-runs.md)). Durations show three
 significant digits below 1 000, one decimal above.
