@@ -34,6 +34,10 @@ def display(row: Row) -> str:
             return f"{format_number(round(row.value, 1))} %"
         case "ratio":
             return format_number(round(row.value, 3))
+        case "tflops":
+            return f"{format_number(row.value)} TFLOPS"
+        case "per_hour":
+            return f"{format_number(round(row.value, 2))} per hour"
         case _:
             return format_number(row.value)
 

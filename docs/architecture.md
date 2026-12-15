@@ -60,8 +60,11 @@ defined by the properties section, so `model_rows` builds the properties first.
 Sketch the pattern for repeated structures instead of listing every file. -->
 
 - `src/llm_arch_cli/expr.py` - formula evaluator, substitution and number formatting.
+- `src/llm_arch_cli/schema.py` - validation of JSON against a dataclass, shared by model files
+  and hardware profiles.
 - `src/llm_arch_cli/model.py` - model file schema (dataclasses), loading and validation;
   the format is in [model file](model-file.md).
+- `src/llm_arch_cli/hardware.py` - hardware profiles; see [hardware profile](hardware-profile.md).
 - `src/llm_arch_cli/rows.py` - `Row`, `Fact` and the `Rows` builder that evaluates formulas.
 - `src/llm_arch_cli/params.py` - architecture facts and parameter rows of a model.
 - `src/llm_arch_cli/hf.py` - `config.json` import; see [Hugging Face import](hf-import.md).

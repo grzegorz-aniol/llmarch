@@ -137,7 +137,7 @@ def test_invalid_json_names_the_file(tmp_path):
 @pytest.mark.parametrize(
     ("data", "problem"),
     [
-        ([], "the model file: must be a JSON object"),
+        ([], "the file: must be a JSON object"),
         (changed(QWEN3_8B, hidden_size=...), "hidden_size: required field is missing"),
         (changed(QWEN3_8B, hidden_layers=36), 'hidden_layers: unknown key (did you mean "num_'),
         (changed(QWEN3_8B, hidden_size=4096.0), "hidden_size = 4096.0: must be an integer"),

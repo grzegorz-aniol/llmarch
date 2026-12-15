@@ -142,3 +142,26 @@ def test_explain_shows_formulas_in_the_table():
 def test_output_flags_go_without_a_command():
     result = run("--json", "presets")
     assert result.exit_code == 1 and "model options go without a command" in result.stderr
+
+
+def test_hardware_section_from_a_profile_and_options():
+    result = run("--preset", "qwen3-8b", "--hardware", "rx7900", "--devices", "2")
+    assert result.exit_code == 0, result.output
+    section = result.stdout.split("\nHardware\n")[1]
+    assert "Devices" in section and "123 TFLOPS" in section and "40 %" in section
+
+
+def test_hardware_options_without_a_profile_must_be_complete():
+    result = run("--preset", "qwen3-8b", "--devices", "8")
+    assert result.exit_code == 1
+    assert result.stderr == (
+        "llm-arch: without --hardware, give --devices, --tflops-per-device, --mfu "
+        "(missing: --tflops-per-device, --mfu)\n"
+    )
+
+
+def test_hardware_command_lists_shipped_profiles():
+    result = run("hardware")
+    assert result.exit_code == 0
+    assert any(line.startswith("rx7900") and "1 × 123 TFLOPS, mfu 0.4" in line
+               for line in result.stdout.splitlines())  # fmt: skip

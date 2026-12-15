@@ -13,9 +13,12 @@ Owner of: the commands, their options and what they print. Code: `src/llm_arch_c
 
 ```text
 llm-arch (--arch-model PATH | --hf-config PATH | --hf-repo ORG/NAME | --preset NAME)
-         [--set KEY=VALUE ...] [--json | --explain]
+         [--set KEY=VALUE ...]
+         [--hardware PATH|NAME] [--devices N] [--tflops-per-device F] [--mfu F] [--price-per-hour P]
+         [--json | --explain]
 llm-arch convert (--hf-config PATH | --hf-repo ORG/NAME) [--set KEY=VALUE ...] [-o FILE]
 llm-arch presets
+llm-arch hardware
 ```
 
 - **Main command** (no command name): the model's facts and parameter rows, as an aligned
@@ -24,6 +27,8 @@ llm-arch presets
   stdout or `FILE`, to read, edit and load with `--arch-model`. Its notes go to stderr, so the
   output can be piped.
 - **`presets`** lists the shipped models: the name for `--preset`, the display name, the total.
+- **`hardware`** lists the hardware profiles found ([hardware profile](hardware-profile.md)).
+  With hardware given, the main command adds a Hardware section.
 
 ## Examples
 
@@ -35,6 +40,7 @@ uv run llm-arch --arch-model examples/dense-sliding-window.json --explain
 uv run llm-arch --arch-model examples/moe-model.json --json    # 10.5B total, 2.07B active
 uv run llm-arch --hf-config examples/config-missing-kv-heads.json   # fails, names the fix
 uv run llm-arch --hf-config examples/config-missing-kv-heads.json --set num_key_value_heads=8
+uv run llm-arch --arch-model examples/moe-model.json --hardware examples/hardware-8xh100.json
 ```
 
 ## Output

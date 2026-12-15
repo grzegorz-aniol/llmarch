@@ -181,14 +181,13 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
 
 ## Phase 4: hardware, training time and cost
 
-- [ ] **T12. Hardware profile.** Schema and validation as for the model file (move the generic
+- [x] **T12. Hardware profile.** Schema and validation as for the model file (move the generic
   dataclass validator out of `model.py` into its own module, shared by both) (required fields, no
   defaults, unknown keys rejected); `--hardware PATH` or `--hardware NAME` from the profiles folder;
   single-value overrides from options; the same values entirely from options without a profile.
   `llm-arch hardware` lists the profiles found. Document in `docs/hardware-profile.md`.
-- [ ] **T13. Profiles folder and examples.** User folder `~/.config/llm-arch/hardware/`,
-  overridable with `LLM_ARCH_HARDWARE_DIR`. Shipped profiles for common cards (e.g. H100 SXM, H200,
-  B200, A100, MI300X, RTX 4090), with dense BF16 peak TFLOPS and memory checked against each
+- [ ] **T13. Shipped profiles.** (The user folder and `LLM_ARCH_HARDWARE_DIR` came with T12.)
+  Profiles for common cards (e.g. H100 SXM, H200, B200, A100, MI300X, RTX 4090), with dense BF16 peak TFLOPS and memory checked against each
   datasheet, its URL in `source`. `rx7900` (RX 7900 XTX) already exists, with `mfu` 0.4 measured on
   the card (`docs/research/2026-12-15_rx7900-xtx-mfu.md`, `scripts/bench_gpu_mfu.py`).
 - [ ] **T14. Tokens.** `--tokens`, or `--tokens-per-param`, or the Chinchilla estimate; for MoE,

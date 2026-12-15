@@ -1,0 +1,10 @@
+{
+  "name": "8x H100 SXM, rented",
+  "device": "NVIDIA H100 SXM",
+  "devices": 8,
+  "tflops_per_device": 989,
+  "mfu": 0.4,
+  "price_per_hour": 20.0,
+  "memory_gb_per_device": 80,
+  "note": "Example profile: dense BF16 peak without sparsity; price and mfu are assumptions."
+}

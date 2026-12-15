@@ -18,6 +18,7 @@ for every change, then only the subject you touch; you do not need every sibling
 | Model file format: fields, sections, validation | [Model file](model-file.md) |
 | Importing a Hugging Face `config.json`: families, defaults, errors | [Hugging Face import](hf-import.md) |
 | Commands, options, output streams and exit codes | [Command line](cli.md) |
+| Hardware profiles: fields, lookup, options | [Hardware profile](hardware-profile.md) |
 | Setup, commands, agent configuration, contribution workflow | [Development](development.md) |
 | Test layers, how to run and write tests | [Testing](testing.md) |
 | Dated research, spikes and evaluations | [Research](research/README.md) |
