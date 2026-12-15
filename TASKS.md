@@ -226,7 +226,9 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
 - [x] **T23. README.** What it does, install (`uvx`, `uv tool install`), one example per command
   with real output.
 - [ ] **T24. Repository and release.** After Phase 0 decisions: licence file, GitHub repository,
-  CI running `uv run pytest` and `uv run ruff check`, optional PyPI release.
+  CI running `uv run pytest` and `uv run ruff check`, optional PyPI release. Done: the CI workflow
+  (`.github/workflows/ci.yml`). Waiting for the owner: project name, licence, the GitHub
+  repository and whether to publish on PyPI.
 
 ## Later, not planned yet
 
