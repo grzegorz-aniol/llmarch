@@ -1,29 +1,13 @@
-from pathlib import Path
-
 import pytest
 
 from llm_arch_cli.expr import evaluate
-from llm_arch_cli.model import load_model
 from llm_arch_cli.params import model_rows
+from llm_arch_cli.presets import load_preset, preset_names
 from llm_arch_cli.rows import Fact, Row
-
-FIXTURES = Path(__file__).parent / "fixtures" / "models"
-
-# Hub safetensors counts, minus what safetensors stores beyond parameters.
-HUB_COUNTS = {
-    "gpt-2-124m": 137_022_720 - 12 * 1024 * 1024,  # L causal-mask buffers of P × P
-    "qwen3-0-6b": 751_632_384 - 151_936 * 1024,  # the tied LM head stored a second time
-    "qwen3-8b": 8_190_735_360,
-    "qwen3-30b-a3b": 30_532_122_624,
-    "gemma-3-1b": 999_885_952,
-    "lfm2-1-2b": 1_170_340_608,
-    "deepseek-v2-lite-16b": 15_706_484_224,
-    "deepseek-v3-671b": 684_489_845_504,
-}
 
 
 def rows_of(name: str):
-    return model_rows(load_model(FIXTURES / f"{name}.json"))
+    return model_rows(load_preset(name))
 
 
 def value(rows: list, id: str):
@@ -34,18 +18,26 @@ def fact(rows: list, id: str) -> str:
     return next(r.text for r in rows if isinstance(r, Fact) and r.id == id)
 
 
-@pytest.mark.parametrize(("name", "expected"), HUB_COUNTS.items())
-def test_total_matches_the_hub_safetensors_count(name, expected):
-    assert value(rows_of(name).parameters, "P_total") == expected
+@pytest.mark.parametrize("name", preset_names())
+def test_total_matches_the_hub_safetensors_count(name):
+    rows = rows_of(name).parameters
+    assert value(rows, "P_ref") == value(rows, "P_total")
+    assert value(rows, "ref_diff") == 0
 
 
-@pytest.mark.parametrize("name", HUB_COUNTS)
+@pytest.mark.parametrize("name", preset_names())
 def test_every_row_is_its_formula_evaluated_on_the_symbols(name):
     result = rows_of(name)
     for row in result.properties + result.parameters:
         if isinstance(row, Row):
             assert evaluate(row.formula, result.symbols) == row.value, row.id
             assert row.substituted and row.formula
+
+
+def test_reference_rows_name_the_repo_and_what_is_subtracted():
+    ref = next(r for r in rows_of("qwen3-0.6b").parameters if r.id == "P_ref")
+    assert ref.formula == "P_hf − P_extra"
+    assert ref.note and "Qwen/Qwen3-0.6B" in ref.note and "tied LM head" in ref.note
 
 
 def test_dense_model_rows():
@@ -92,7 +84,7 @@ def test_tied_head_and_learned_positions():
 
 
 def test_short_conv_and_sliding_window_layers():
-    lfm = rows_of("lfm2-1-2b")
+    lfm = rows_of("lfm2-1.2b")
     assert value(lfm.properties, "L_att") == 6
     assert value(lfm.parameters, "P_conv_all") > 0
     gemma = rows_of("gemma-3-1b")

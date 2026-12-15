@@ -8,6 +8,7 @@ the field. The format is documented in docs/model-file.md.
 
 import difflib
 import json
+import re
 import types
 from dataclasses import dataclass, field, fields, is_dataclass
 from pathlib import Path
@@ -16,6 +17,7 @@ from typing import Any, Literal, get_args, get_origin, get_type_hints
 MAX_INT = 10**12
 MAX_NAME = 120
 MAX_SHOWN = 40
+HF_REPO = r"[A-Za-z0-9][\w.-]*/[A-Za-z0-9][\w.-]*"
 
 
 class ModelError(ValueError):
@@ -78,6 +80,16 @@ class Mtp:
 
 
 @dataclass(frozen=True, slots=True)
+class Reference:
+    """The parameter count the Hugging Face Hub reports for the model's safetensors."""
+
+    hf_repo: str = field(metadata={"pattern": HF_REPO})
+    safetensors_params: int = field(metadata=_min(1))
+    not_parameters: int = field(metadata=_min(0))
+    note: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class Model:
     """A decoder-only Transformer as the formulas see it."""
 
@@ -108,6 +120,7 @@ class Model:
     sliding_window: SlidingWindow | None = None
     short_conv: ShortConv | None = None
     mtp: Mtp | None = None
+    reference: Reference | None = None
 
     @property
     def attention_layers(self) -> int:
@@ -126,9 +139,7 @@ def _type_name(kind: Any) -> str:
     return {int: "an integer", bool: "true or false", str: "a string"}[kind]
 
 
-def _check_value(
-    path: str, kind: Any, value: object, minimum: int | None, problems: list[str]
-) -> object:
+def _check_value(path: str, kind: Any, value: object, rules: dict, problems: list[str]) -> object:
     """Return the value converted to its type, or None after adding a problem."""
     if is_dataclass(kind):
         return _build(kind, value, f"{path}.", problems)
@@ -141,6 +152,7 @@ def _check_value(
     elif kind is int:
         # JSON true is a Python bool, which is an int subclass.
         if isinstance(value, int) and not isinstance(value, bool):
+            minimum = rules.get("min")
             if minimum is not None and value < minimum:
                 problems.append(f"{path} = {value}: must be at least {minimum}")
                 return None
@@ -150,16 +162,19 @@ def _check_value(
             return value
     elif kind is str:
         if isinstance(value, str):
-            return _check_name(path, value, problems)
+            return _check_text(path, value, rules.get("pattern"), problems)
     shown = json.dumps(value)
     shown = shown if len(shown) <= MAX_SHOWN else shown[: MAX_SHOWN - 1] + "…"
     problems.append(f"{path} = {shown}: must be {_type_name(kind)}")
     return None
 
 
-def _check_name(path: str, value: str, problems: list[str]) -> str | None:
+def _check_text(path: str, value: str, pattern: str | None, problems: list[str]) -> str | None:
     if not value.strip() or len(value) > MAX_NAME or not value.isprintable():
         problems.append(f"{path}: must be 1 to {MAX_NAME} printable characters")
+        return None
+    if pattern and not re.fullmatch(pattern, value):
+        problems.append(f'{path} = "{value}": must look like organisation/name')
         return None
     return value
 
@@ -201,7 +216,7 @@ def _build[T](cls: type[T], data: object, prefix: str, problems: list[str]) -> T
         if value is None and nullable and not may_be_absent:
             values[name] = None
             continue
-        checked = _check_value(path, kind, value, spec.metadata.get("min"), problems)
+        checked = _check_value(path, kind, value, dict(spec.metadata), problems)
         ok = ok and checked is not None
         values[name] = checked
     return cls(**values) if ok else None
@@ -288,6 +303,17 @@ def _cross_checks(m: Model) -> list[str]:
             f"max_position_embeddings = {m.max_position_embeddings}, so it never applies; "
             "remove the section"
         )
+    if m.reference:
+        if m.reference.not_parameters:
+            at_most(
+                "reference.not_parameters",
+                m.reference.not_parameters,
+                "reference.safetensors_params",
+                m.reference.safetensors_params,
+            )
+            require("reference.note", m.reference.note, "to explain not_parameters > 0")
+        else:
+            forbid("reference.note", m.reference.note, "when not_parameters = 0")
     return problems
 
 
@@ -306,6 +332,19 @@ def parse_model(data: object, source: str = "model") -> Model:
     return model
 
 
+def model_from_json(text: str, source: str) -> Model:
+    """Decode and validate the JSON text of a model file; `source` names it in errors.
+
+    Raises:
+        ModelError: When the text is not JSON or does not describe a valid model.
+    """
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as error:
+        raise ModelError([f"not valid JSON: {error}"], source) from error
+    return parse_model(data, source)
+
+
 def load_model(path: Path) -> Model:
     """Read and validate a model file.
 
@@ -313,9 +352,4 @@ def load_model(path: Path) -> Model:
         ModelError: When the file is not JSON or does not describe a valid model.
         OSError: When the file cannot be read.
     """
-    text = path.read_text(encoding="utf-8")
-    try:
-        data = json.loads(text)
-    except json.JSONDecodeError as error:
-        raise ModelError([f"not valid JSON: {error}"], str(path)) from error
-    return parse_model(data, str(path))
+    return model_from_json(path.read_text(encoding="utf-8"), str(path))

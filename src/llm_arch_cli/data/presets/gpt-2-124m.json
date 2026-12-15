@@ -18,5 +18,11 @@
   "qkv_bias": true,
   "qk_norm": "none",
   "intermediate_size": 3072,
-  "mlp_bias": true
+  "mlp_bias": true,
+  "reference": {
+    "hf_repo": "openai-community/gpt2",
+    "safetensors_params": 137022720,
+    "not_parameters": 12582912,
+    "note": "causal-mask buffers of every layer (L · P × P)"
+  }
 }

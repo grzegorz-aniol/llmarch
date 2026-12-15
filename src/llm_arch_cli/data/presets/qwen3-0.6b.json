@@ -18,5 +18,11 @@
   "qkv_bias": false,
   "qk_norm": "per_head",
   "intermediate_size": 3072,
-  "mlp_bias": false
+  "mlp_bias": false,
+  "reference": {
+    "hf_repo": "Qwen/Qwen3-0.6B",
+    "safetensors_params": 751632384,
+    "not_parameters": 155582464,
+    "note": "the tied LM head, stored a second time as its own tensor (V · d)"
+  }
 }

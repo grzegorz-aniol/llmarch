@@ -235,3 +235,28 @@ def test_a_long_wrong_value_is_shortened_in_the_message():
     (problem,) = problems_of(changed(QWEN3_8B, name=list(range(100))))
     assert problem.startswith("name = [0, 1, 2") and problem.endswith("…: must be a string")
     assert len(problem) < 80
+
+
+REFERENCE = {"hf_repo": "Qwen/Qwen3-8B", "safetensors_params": 8190735360, "not_parameters": 0}
+
+
+def test_loads_a_reference_count():
+    model = parse_model(changed(QWEN3_8B, reference=REFERENCE))
+    assert model.reference is not None and model.reference.hf_repo == "Qwen/Qwen3-8B"
+
+
+@pytest.mark.parametrize(
+    ("reference", "problem"),
+    [
+        (REFERENCE | {"hf_repo": "qwen3"}, 'reference.hf_repo = "qwen3": must look like'),
+        (REFERENCE | {"hf_repo": "-a/b"}, 'reference.hf_repo = "-a/b": must look like'),
+        (REFERENCE | {"not_parameters": 5}, "reference.note: required to explain"),
+        (REFERENCE | {"note": "x"}, "reference.note: not allowed when not_parameters = 0"),
+        (
+            REFERENCE | {"not_parameters": 10**11, "note": "x"},
+            "reference.not_parameters = 100000000000: more than",
+        ),
+    ],
+)
+def test_rejects_an_inconsistent_reference(reference, problem):
+    assert any(p.startswith(problem) for p in problems_of(changed(QWEN3_8B, reference=reference)))

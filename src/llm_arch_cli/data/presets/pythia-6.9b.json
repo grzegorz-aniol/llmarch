@@ -1,0 +1,28 @@
+{
+  "name": "Pythia 6.9B",
+  "vocab_size": 50432,
+  "hidden_size": 4096,
+  "num_hidden_layers": 32,
+  "max_position_embeddings": 2048,
+  "position_embedding": "rope",
+  "tie_word_embeddings": false,
+  "lm_head_bias": false,
+  "norm_type": "layernorm",
+  "norms_per_layer": 2,
+  "num_attention_heads": 32,
+  "o_proj_bias": true,
+  "mlp_type": "standard",
+  "hidden_act": "gelu",
+  "num_key_value_heads": 32,
+  "head_dim": 128,
+  "qkv_bias": true,
+  "qk_norm": "none",
+  "intermediate_size": 16384,
+  "mlp_bias": true,
+  "reference": {
+    "hf_repo": "EleutherAI/pythia-6.9b",
+    "safetensors_params": 6991520256,
+    "not_parameters": 134218240,
+    "note": "causal-mask buffers (P × P) and RoPE inv_freq buffers (rope_dim / 2) of every layer"
+  }
+}

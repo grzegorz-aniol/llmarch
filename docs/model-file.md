@@ -141,3 +141,18 @@ compressed latent.
 | Key | Symbol | Value |
 | --- | --- | --- |
 | `num_nextn_predict_layers` | `n_mtp` | integer ≥ 1 |
+
+`reference`: the count the Hugging Face Hub reports for the published weights, shown next to
+ours with the difference.
+
+| Key | Symbol | Value |
+| --- | --- | --- |
+| `hf_repo` | | `organisation/name`, each part starting with a letter or digit |
+| `safetensors_params` | `P_hf` | integer ≥ 1, the safetensors total from the Hub API |
+| `not_parameters` | `P_extra` | integer ≥ 0, values safetensors stores that are not parameters of their own |
+| `note` | | what `not_parameters` is; required when it is above 0, not allowed at 0 |
+
+**Rule:** a known gap between the Hub count and ours is written down per model in
+`not_parameters` and `note`, never inferred: buffers saved with the weights (causal masks,
+RoPE `inv_freq`) or a tied LM head stored a second time. The reference count is then
+`P_hf − P_extra`, and any remaining difference is a real error in the model file or a formula.

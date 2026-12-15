@@ -22,5 +22,10 @@
   "sliding_window": {
     "window": 512,
     "num_layers": 22
+  },
+  "reference": {
+    "hf_repo": "unsloth/gemma-3-1b-it",
+    "safetensors_params": 999885952,
+    "not_parameters": 0
   }
 }

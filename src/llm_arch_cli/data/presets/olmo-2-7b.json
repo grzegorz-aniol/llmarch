@@ -1,0 +1,27 @@
+{
+  "name": "OLMo 2 7B",
+  "vocab_size": 100352,
+  "hidden_size": 4096,
+  "num_hidden_layers": 32,
+  "max_position_embeddings": 4096,
+  "position_embedding": "rope",
+  "tie_word_embeddings": false,
+  "lm_head_bias": false,
+  "norm_type": "rmsnorm",
+  "norms_per_layer": 2,
+  "num_attention_heads": 32,
+  "o_proj_bias": false,
+  "mlp_type": "gated",
+  "hidden_act": "silu",
+  "num_key_value_heads": 32,
+  "head_dim": 128,
+  "qkv_bias": false,
+  "qk_norm": "full",
+  "intermediate_size": 11008,
+  "mlp_bias": false,
+  "reference": {
+    "hf_repo": "allenai/OLMo-2-1124-7B",
+    "safetensors_params": 7298617344,
+    "not_parameters": 0
+  }
+}

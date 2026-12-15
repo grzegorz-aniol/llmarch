@@ -141,9 +141,9 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
   MTP; total, non-embedding, embedding share, active parameters. Row = id, label, formula,
   substituted formula, value, unit, note. Also the text facts (attention type, query heads per KV
   head, MLP type).
-- [ ] **T4. Presets as model files.** Convert the web's 21 presets to model files in
-  `data/presets/`, each with its Hub reference count. `llm-arch presets` lists them and `--preset
-  NAME` loads one. A test requires every count to equal the Hub safetensors count, or differ by a
+- [x] **T4. Presets as model files.** Convert the web's 21 presets to model files in
+  `data/presets/`, each with its Hub reference count. `presets.py` lists and loads them; the
+  commands `llm-arch presets` and `--preset NAME` come with T9. A test requires every count to equal the Hub safetensors count, or differ by a
   documented storage artefact (tied head stored twice, causal-mask and `inv_freq` buffers).
 
 ## Phase 2: Hugging Face input
@@ -167,7 +167,8 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
 
 ## Phase 3: command line and output
 
-- [ ] **T9. CLI.** The commands of the Design sketch. Exactly one model source option is required;
+- [ ] **T9. CLI.** The commands of the Design sketch, with `typer`, including `llm-arch presets`
+  and `--preset NAME`. Exactly one model source option is required;
   none or two is an error listing the four. Exit code ≠ 0 with a one-line reason on bad input.
 - [ ] **T10. Output formats.** Aligned table with grouped thousands and human units (B params,
   GiB, days, PFLOP/s-days), `--json` with raw numbers, `--explain` with formulas. Import warnings
@@ -178,7 +179,8 @@ schema and validation), `hf.py` (config.json import, `--set`, Hub fetch), `hardw
 
 ## Phase 4: hardware, training time and cost
 
-- [ ] **T12. Hardware profile.** Schema and validation as for the model file (required fields, no
+- [ ] **T12. Hardware profile.** Schema and validation as for the model file (move the generic
+  dataclass validator out of `model.py` into its own module, shared by both) (required fields, no
   defaults, unknown keys rejected); `--hardware PATH` or `--hardware NAME` from the profiles folder;
   single-value overrides from options; the same values entirely from options without a profile.
   `llm-arch hardware` lists the profiles found. Document in `docs/hardware-profile.md`.

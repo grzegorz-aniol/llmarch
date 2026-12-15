@@ -64,6 +64,10 @@ def model_symbols(m: Model) -> dict[str, Number]:
         s |= {"L_conv": m.short_conv.num_layers, "k_conv": m.short_conv.kernel_size}
     if m.mtp:
         s["n_mtp"] = m.mtp.num_nextn_predict_layers
+    if m.reference:
+        s["P_hf"] = m.reference.safetensors_params
+        if m.reference.not_parameters:
+            s["P_extra"] = m.reference.not_parameters
     return s
 
 
@@ -299,6 +303,14 @@ def _parameters(m: Model, r: Rows) -> None:
             f"dense: every parameter is active{without_mtp}",
         )
     r.add("active_share", "Active share", "P_active / P_total · 100", "percent")
+    if m.reference:
+        source = f"Hugging Face safetensors count of {m.reference.hf_repo}"
+        if m.reference.not_parameters:
+            formula, note = "P_hf − P_extra", f"{source}, minus {m.reference.note}"
+        else:
+            formula, note = "P_hf", source
+        r.add("P_ref", "Reference parameter count", formula, "params", note)
+        r.add("ref_diff", "Difference vs reference", "P_total − P_ref", "params")
 
 
 def model_rows(model: Model) -> ModelRows:

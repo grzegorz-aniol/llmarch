@@ -30,5 +30,10 @@
     "n_shared_experts": 2,
     "shared_expert_intermediate_size": 1408,
     "router_bias": false
+  },
+  "reference": {
+    "hf_repo": "deepseek-ai/DeepSeek-V2-Lite",
+    "safetensors_params": 15706484224,
+    "not_parameters": 0
   }
 }

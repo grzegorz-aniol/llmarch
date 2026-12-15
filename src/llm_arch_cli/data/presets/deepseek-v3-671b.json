@@ -33,5 +33,10 @@
   },
   "mtp": {
     "num_nextn_predict_layers": 1
+  },
+  "reference": {
+    "hf_repo": "deepseek-ai/DeepSeek-V3",
+    "safetensors_params": 684489845504,
+    "not_parameters": 0
   }
 }
