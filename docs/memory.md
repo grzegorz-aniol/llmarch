@@ -24,7 +24,7 @@ error naming it. Every option enters as its own symbol (`T_set`, `B_set`, `w_bit
 | Batch `B` | `B_set`, or `1` | default: one sequence |
 | Bits per weight `w_bits` | `w_bits_set`, or `16` | default BF16; e.g. 4.5 for a 4-bit quant with its scales |
 | Bits per cached value `kv_bits` | `kv_bits_set`, or `16` | default BF16 |
-| Weights `M_w_inf` | `P_total · w_bits / 8`; `(P_total − P_mtp) · …` with MTP | all experts resident; quantization scales not counted |
+| Weights `M_w_inf` | `P_total · w_bits / 8`; `(P_total − P_mtp) · …` with MTP | all experts resident; quantization scales count only as far as `w_bits` includes them |
 | KV values per token, one layer `kv_w` | `2 · n_kv · d_h`; MLA: `kv_lora + d_rope` | |
 | KV cache per token `kv_tok` | `L_att · kv_w · kv_bits / 8` | Qwen3 8B in BF16: 147 456 B |
 | KV cache `M_kv` | `kv_tok · T · B`; sliding window: `kv_w · kv_bits / 8 · B · (L_full · T + L_swa · min(T, W))` | |

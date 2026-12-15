@@ -87,7 +87,7 @@ def inference_rows(rows: Rows, model: Model) -> list[Row | Fact]:
     notes = ["all experts resident"] if model.moe else []
     if model.mtp:
         notes.append("MTP modules not loaded, as llama.cpp drops them")
-    notes.append("quantization scales not counted")
+    notes.append("quantization scales count only as far as w_bits includes them")
     rows.add("M_w_inf", "Weights", f"{resident} · w_bits / 8", "bytes", "; ".join(notes))
     _kv_rows(rows, model)
     if model.short_conv:

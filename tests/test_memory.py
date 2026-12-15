@@ -74,3 +74,8 @@ def test_short_conv_state_does_not_grow_with_context():
 def test_rejects_missing_or_out_of_range_options(options, message):
     with pytest.raises(OptionError, match=re.escape(message)):
         inference_symbols(InferenceOptions(**options), 4096)
+
+
+def test_weight_note_says_scales_are_in_the_bits():
+    rows, _ = inference("qwen3-8b", context=1, weight_bits=4.5)
+    assert rows["M_w_inf"].note == "quantization scales count only as far as w_bits includes them"
