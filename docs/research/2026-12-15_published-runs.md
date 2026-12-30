@@ -33,7 +33,7 @@ All read on 2026-12-15.
 ## Method
 
 The estimate is the tool's own (`llm-arch --preset ... --hardware h100-sxm --json`, commit
-`2fcbcdf`, "Inverse questions (T17)"). Implied utilisation = `C / (published GPU-hours · 3600 · 989.5 × 10^12)`, the
+`457e965`, "Inverse questions (T17)"). Implied utilisation = `C / (published GPU-hours · 3600 · 989.5 × 10^12)`, the
 `h100-sxm` profile's dense BF16 peak. Assumption, not read from a source: the H800 has the H100
 SXM's dense BF16 peak (it is the export variant with reduced interconnect).
 

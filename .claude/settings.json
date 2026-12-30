@@ -7,12 +7,7 @@
       "Bash(uv run *)",
       "Bash(uv add *)",
       "Bash(uv remove *)",
-      "Bash(uv lock *)",
-      "Bash(pnpm --dir frontend install)",
-      "Bash(pnpm --dir frontend install *)",
-      "Bash(pnpm --dir frontend add *)",
-      "Bash(pnpm --dir frontend remove *)",
-      "Bash(pnpm --dir frontend run *)"
+      "Bash(uv lock *)"
     ],
     "deny": [
       "Read(./.env)",

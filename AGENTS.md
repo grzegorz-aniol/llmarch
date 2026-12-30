@@ -24,7 +24,7 @@ assume undocumented patterns.
   gets one line with its reason in [docs/decisions.md](docs/decisions.md) (checked).
 - Split a document past about 300 lines of mixed topics; restructure as a side
   effect of the current task and fix inbound links in the same change.
-- Plans and tasks live in [TASKS.md](TASKS.md), not in `docs/`. Research goes to
+- Plans and tasks live in GitHub issues, not in the repository. Research goes to
   `docs/research/` as dated, frozen snapshots.
 
 ## Commands

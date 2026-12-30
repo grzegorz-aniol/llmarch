@@ -52,8 +52,7 @@ One source of truth serves Claude Code, Codex, OpenCode and Pi.
 
 ## Workflow
 
-Tasks live in [TASKS.md](../TASKS.md) at the repository root: tick a task in the same change
-that completes it. The repository is `grzegorz-aniol/llmarch` on GitHub, licensed
+Tasks live in GitHub issues. The repository is `grzegorz-aniol/llmarch` on GitHub, licensed
 Apache 2.0 ([LICENSE](../LICENSE)).
 
 **Decision:** each task is one commit straight to `main`, after `uv run pytest`, `uv run ruff

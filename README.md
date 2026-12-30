@@ -111,7 +111,7 @@ count with the Hub's.
 ## Documentation
 
 Start at [docs/README.md](docs/README.md): model file, Hugging Face import, command line,
-hardware profiles, formulas, training and memory estimates. The plan is in [TASKS.md](TASKS.md).
+hardware profiles, formulas, training and memory estimates.
 
 ## Licence
 
